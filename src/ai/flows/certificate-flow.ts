@@ -9,8 +9,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import * as fs from 'fs';
-import * as path from 'path';
 
 // Zod schemas for input and output validation
 const CertificateInputSchema = z.object({
@@ -36,27 +34,20 @@ const generateCertificateFlow = ai.defineFlow(
     outputSchema: CertificateOutputSchema,
   },
   async (input) => {
-    // Path to the logo file
-    const logoPath = path.join(process.cwd(), 'public', 'logo.png');
-    // Read the logo file and convert to Base64 data URI
-    const logoBase64 = fs.readFileSync(logoPath, 'base64');
-    const logoDataUri = `data:image/png;base64,${logoBase64}`;
-
+    // First, generate the red logo from a description.
     const { media } = await ai.generate({
-        // IMPORTANT: Use the specified model for image generation
         model: 'googleai/gemini-2.0-flash-preview-image-generation',
-        prompt: [
-            { media: { url: logoDataUri } },
-            { text: `Recreate this logo but change all blue elements to a dark red color (crimson, hex #8B0000). Keep the design, text ("SPED OF MASTERY", "ملهم الذي"), and distressed texture identical. The output must be a visually identical logo with only the color changed to dark red.` },
-        ],
+        prompt: `Create a logo for a company named "Speed of Mastery". The logo should feature the text "SPED OF MASTERY" and the Arabic text "ملهم الذي". The primary color should be a dark red (crimson, hex #8B0000). The design should be clean, professional, and have a slightly distressed texture.`,
         config: {
-            // Must specify both TEXT and IMAGE for the response modalities
             responseModalities: ['TEXT', 'IMAGE'],
         },
     });
     
-    // The generated image is in the media object.
-    const redLogoUri = media!.url;
+    if (!media) {
+        throw new Error('Logo image generation failed.');
+    }
+
+    const redLogoUri = media.url;
 
     // Now, use the new red logo to generate the final certificate
     const certificatePrompt = `
