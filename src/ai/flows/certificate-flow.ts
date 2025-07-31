@@ -49,15 +49,15 @@ const generateCertificateFlow = ai.defineFlow(
 
     const redLogoUri = media.url;
 
-    // Now, use the new red logo to generate the final certificate
+    // Now, use the new red logo to generate the final certificate in Arabic
     const certificatePrompt = `
       Create a professional certificate of achievement for a company called "Speed of Mastery".
       The certificate is for: ${input.userName}.
-      The certificate should have a title: "Certificate of Achievement".
-      It should state: "This certificate is proudly presented to ${input.userName} for successfully mastering advanced concepts."
-      Include the date: ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}.
-      Include a signature line for the "Program Director".
-      The design should be clean, elegant, with a dark red and dark gray color scheme. Use ornate borders.
+      The certificate should have a title in Arabic: "شهادة إنجاز".
+      It should state in Arabic: "تُقدم هذه الشهادة بكل فخر إلى ${input.userName} لإتقانه المفاهيم المتقدمة بنجاح."
+      Include the date: ${new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' })}.
+      Include a signature line for the "مدير البرنامج" (Program Director).
+      The design should be clean, elegant, with a dark red and dark gray color scheme. Use ornate, traditional Arabic-style borders.
       Most importantly, place the provided red logo prominently at the top center of the certificate.
     `;
 
