@@ -3,6 +3,7 @@ import './globals.css';
 import { Header } from '@/components/header';
 import { BottomNavigation } from '@/components/bottom-navigation';
 import { Toaster } from "@/components/ui/toaster";
+import { CrimsonCanvasIcon } from '@/components/crimson-canvas-icon';
 
 export const metadata: Metadata = {
   title: 'Crimson Canvas',
@@ -30,7 +31,14 @@ export default function RootLayout({
           }}
         />
         <div className="relative flex min-h-screen flex-col">
-          <Header />
+          <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
+            <div className="container flex h-16 items-center justify-between">
+                <div className="flex items-center gap-2">
+                    <CrimsonCanvasIcon />
+                    <span className="font-bold">Crimson Canvas</span>
+                </div>
+            </div>
+          </header>
           <main className="flex-1 container py-8 pb-24 md:pb-8">
             {children}
           </main>
