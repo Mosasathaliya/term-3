@@ -37,7 +37,7 @@ const generateCertificateFlow = ai.defineFlow(
     // First, generate the red logo from a description.
     const { media } = await ai.generate({
         model: 'googleai/gemini-2.0-flash-preview-image-generation',
-        prompt: `Create a logo for a company named "Speed of Mastery". The logo should feature the text "SPED OF MASTERY" and the Arabic text "ملهم الذي". The primary color should be a dark red (crimson, hex #8B0000). The design should be clean, professional, and have a slightly distressed texture.`,
+        prompt: `Create a logo for a company named "Speed of Mastery". The logo is a circular stamp with a distressed texture. Inside the circle, there's a geometric brain icon. The text "SPEED OF MASTERY" is written around the top and bottom arcs of the circle. The Arabic text "ملهم الذي" is below the brain icon. The primary color should be a dark red (crimson, hex #8B0000) on a transparent background.`,
         config: {
             responseModalities: ['TEXT', 'IMAGE'],
         },
