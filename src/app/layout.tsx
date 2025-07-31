@@ -26,7 +26,7 @@ export default function RootLayout({
           className="fixed top-0 left-0 -z-10 h-screen w-screen animate-animate-bg bg-background"
           style={{
             backgroundImage:
-              'radial-gradient(circle at 15% 50%, hsl(var(--primary) / 0.1), transparent 25%), radial-gradient(circle at 85% 30%, hsl(var(--accent) / 0.15), transparent 25%)',
+              'radial-gradient(circle at 15% 50%, hsl(var(--primary) / 0.2), transparent 30%), radial-gradient(circle at 85% 30%, hsl(var(--accent) / 0.25), transparent 30%)',
           }}
         />
         <div className="relative flex min-h-screen flex-col">
