@@ -26,12 +26,12 @@ export function BottomNavigation() {
               key={item.href}
               href={item.href}
               className={cn(
-                'flex flex-col items-center gap-1 rounded-md p-2 text-sm font-medium text-muted-foreground transition-all duration-300 ease-in-out hover:text-primary hover:scale-110',
-                isActive && 'text-primary scale-110'
+                'flex flex-col items-center gap-1 rounded-md p-3 text-sm font-medium text-muted-foreground transition-all duration-300 ease-in-out hover:text-primary hover:scale-110',
+                isActive && 'text-primary scale-125'
               )}
             >
-              <item.icon className={cn("h-6 w-6 transition-transform duration-300", isActive ? "rotate-[-5deg] scale-110" : "")} />
-              <span className="text-xs">{item.label}</span>
+              <item.icon className={cn("h-7 w-7 transition-transform duration-300", isActive ? "rotate-[-5deg] scale-110" : "")} />
+              <span className="sr-only">{item.label}</span>
             </Link>
           );
         })}
