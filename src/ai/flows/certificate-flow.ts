@@ -86,3 +86,7 @@ const generateCertificateFlow = ai.defineFlow(
     }
 
     return {
+      certificateDataUri: certificateResult.media.url,
+    };
+  }
+);
