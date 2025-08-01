@@ -26,8 +26,8 @@ export function BottomNavigation() {
               key={item.href}
               href={item.href}
               className={cn(
-                'flex flex-col items-center gap-1 rounded-md p-3 text-sm font-medium text-muted-foreground transition-all duration-300 ease-in-out hover:text-primary hover:scale-110',
-                isActive && 'text-primary scale-125'
+                'flex flex-col items-center gap-1 rounded-md p-3 text-sm font-medium text-muted-foreground transition-all duration-300 ease-in-out hover:text-accent hover:scale-110',
+                isActive && 'text-accent scale-125'
               )}
             >
               <item.icon className={cn("h-7 w-7 transition-transform duration-300", isActive ? "rotate-[-5deg] scale-110" : "")} />

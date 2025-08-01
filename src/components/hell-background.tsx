@@ -105,6 +105,8 @@ function HellBackground({
   color = "#DE443B",
 }: HellBackgroundProps): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const animationFrameId = useRef<number | null>(null);
+
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -174,24 +176,35 @@ function HellBackground({
     let startTime = Date.now();
 
     const render = () => {
+      if(!canvasRef.current) return;
+      
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
-      canvas.width = width;
-      canvas.height = height;
-      gl.viewport(0, 0, width, height);
-
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+        gl.viewport(0, 0, width, height);
+      }
+      
       const currentTime = (Date.now() - startTime) / 1000;
       gl.uniform2f(iResolutionLocation, width, height);
       gl.uniform1f(iTimeLocation, currentTime);
-
+      
       const rgb = hexToRgb(color);
       gl.uniform3f(uColorLocation, rgb.r, rgb.g, rgb.b);
-
+      
       gl.drawArrays(gl.TRIANGLES, 0, 6);
-      requestAnimationFrame(render);
+      animationFrameId.current = requestAnimationFrame(render);
     };
-
+    
     render();
+
+    return () => {
+        if(animationFrameId.current) {
+            cancelAnimationFrame(animationFrameId.current);
+        }
+    }
+
   }, [color]);
 
   const finalBlurClass = blurClassMap[backdropBlurAmount as BlurSize] || blurClassMap["sm"];
