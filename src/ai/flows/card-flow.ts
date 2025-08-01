@@ -94,7 +94,7 @@ const cardDataFlow = ai.defineFlow(
       Speaker2: ${definitionTranslation}
     `;
 
-    const { media, text } = await ai.generate({
+    const { media } = await ai.generate({
       model: 'googleai/gemini-2.5-flash-preview-tts',
       config: {
         responseModalities: ['AUDIO'],
