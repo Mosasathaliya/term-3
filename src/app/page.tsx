@@ -193,8 +193,10 @@ export default function Home() {
     const [cardDataCache, setCardDataCache] = React.useState<Record<string, CardData>>({});
     const [isLoading, setIsLoading] = React.useState(false);
 
+    const displayedCards = React.useMemo(() => aiTerms.slice(0, CARDS_TO_SHOW), []);
+
     const fetchCardData = React.useCallback(async (index: number) => {
-        const term = aiTerms[index];
+        const term = displayedCards[index];
         if (!term || cardDataCache[term.term]) return;
 
         setIsLoading(true);
@@ -214,7 +216,7 @@ export default function Home() {
         } finally {
             setIsLoading(false);
         }
-    }, [cardDataCache, toast]);
+    }, [cardDataCache, toast, displayedCards]);
 
     const handleCardClick = (index: number) => {
         setActiveIndex(index);
@@ -230,11 +232,11 @@ export default function Home() {
             </div>
             <div className="flex-1 w-full flex flex-col items-center justify-center relative">
                 <AnimatePresence>
-                    {aiTerms.slice(0, CARDS_TO_SHOW).map((item, index) => {
+                    {displayedCards.map((item, index) => {
                          const isActive = index === activeIndex;
-                         const isVisible = index <= activeIndex + (CARDS_TO_SHOW - 1);
+                         const isBehind = index < activeIndex;
 
-                         if (!isVisible) return null;
+                         if (isBehind) return null;
 
                          return (
                             <motion.div
@@ -244,14 +246,14 @@ export default function Home() {
                                     transformOrigin: 'bottom center',
                                 }}
                                 initial={{ 
-                                    y: -50,
-                                    scale: 0.8,
+                                    y: 0,
+                                    scale: 1,
                                     opacity: 0,
                                 }}
                                 animate={{
-                                    y: isActive ? 0 : -30 * (activeIndex - index),
-                                    scale: isActive ? 1 : 1 - (0.05 * (activeIndex - index)),
-                                    zIndex: aiTerms.length - index,
+                                    y: -30 * (index - activeIndex),
+                                    scale: 1 - (0.05 * (index - activeIndex)),
+                                    zIndex: displayedCards.length - index,
                                     opacity: 1,
                                 }}
                                 exit={{
@@ -289,8 +291,8 @@ export default function Home() {
                         <ArrowLeft className="mr-2 h-5 w-5" /> Previous
                     </Button>
                     <Button 
-                        onClick={() => setActiveIndex(p => Math.min(aiTerms.length - 1, p + 1))}
-                        disabled={activeIndex >= aiTerms.length - 1}
+                        onClick={() => setActiveIndex(p => Math.min(displayedCards.length - 1, p + 1))}
+                        disabled={activeIndex >= displayedCards.length - 1}
                         size="lg"
                     >
                         Next <ArrowRight className="ml-2 h-5 w-5" />
