@@ -3,21 +3,21 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, BookOpen, Bot, Trophy } from 'lucide-react';
+import { LayoutDashboard, Bot, Trophy, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/learn', label: 'Learn', icon: BookOpen },
   { href: '/ai', label: 'AI', icon: Bot },
   { href: '/scores', label: 'Scores', icon: Trophy },
+  { href: '/profile', label: 'Profile', icon: User },
 ];
 
 export function BottomNavigation() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t bg-background/80 backdrop-blur-sm">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t bg-background/80 backdrop-blur-sm md:hidden">
       <div className="container flex h-16 items-center justify-around">
         {navItems.map((item) => {
           const isActive = pathname === item.href;

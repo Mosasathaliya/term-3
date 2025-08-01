@@ -7,8 +7,10 @@ import { translateToArabic } from '@/ai/flows/translate-flow';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { ArrowLeft, ArrowRight, Loader2, Volume2 } from 'lucide-react';
+import { Loader2, Volume2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import ScrollStack from '@/components/scroll-stack';
+import type { ScrollStackCard } from '@/components/scroll-stack';
 
 const aiTerms = [
     { term: "Algorithm", definition: "A step-by-step computational procedure.", example: "Decision trees for classification tasks.", "data-ai-hint": "abstract algorithm" },
@@ -167,7 +169,6 @@ const TermCard = ({ item }: { item: typeof aiTerms[0] }) => {
         }
     };
 
-
     return (
         <Card className="h-full w-full bg-card/50 backdrop-blur-sm border-0 flex flex-col justify-center text-white">
             <CardContent className="p-8 h-full flex flex-col justify-center">
@@ -223,15 +224,15 @@ const TermCard = ({ item }: { item: typeof aiTerms[0] }) => {
 
 
 export default function Home() {
-    const [currentIndex, setCurrentIndex] = React.useState(0);
-
-    const handleNext = () => {
-        setCurrentIndex((prev) => (prev + 1) % aiTerms.length);
-    }
-    
-    const handlePrev = () => {
-        setCurrentIndex((prev) => (prev - 1 + aiTerms.length) % aiTerms.length);
-    }
+    const aiTermsAsCards: ScrollStackCard[] = React.useMemo(() => {
+        return aiTerms.map((item) => ({
+            id: item.term,
+            title: item.term,
+            subtitle: item.definition,
+            content: <TermCard item={item} />,
+            'data-ai-hint': item['data-ai-hint'],
+        }));
+    }, []);
 
     return (
         <div className="h-full w-full flex flex-col">
@@ -241,21 +242,9 @@ export default function Home() {
             </div>
             <div className="flex-1 flex flex-col items-center justify-center py-8">
                  <div className="w-full max-w-4xl h-[450px]">
-                    <TermCard item={aiTerms[currentIndex]} />
-                 </div>
-                 <div className="flex items-center justify-center gap-4 mt-4">
-                    <Button onClick={handlePrev} size="lg">
-                        <ArrowLeft className="h-6 w-6" />
-                        السابق
-                    </Button>
-                    <Button onClick={handleNext} size="lg">
-                        التالي
-                        <ArrowRight className="h-6 w-6" />
-                    </Button>
+                    <ScrollStack cards={aiTermsAsCards} />
                  </div>
             </div>
         </div>
     );
 }
-
-    
