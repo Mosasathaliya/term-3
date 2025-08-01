@@ -102,7 +102,7 @@ const fragmentShaderSource = `
 function HellBackground({
   backdropBlurAmount = "none",
   className = "",
-  color = "#DE443B",
+  color = "#a04000",
 }: HellBackgroundProps): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameId = useRef<number | null>(null);
