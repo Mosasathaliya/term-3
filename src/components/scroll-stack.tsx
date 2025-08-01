@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
+import HellBackground from "./hell-background";
 
 export interface ScrollStackCard {
   title: string;
@@ -7,6 +8,7 @@ export interface ScrollStackCard {
   badge?: string;
   backgroundImage?: string;
   content?: React.ReactNode;
+  color?: string;
   [key: `data-ai-hint`]: string;
 }
 
@@ -173,15 +175,12 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
                     }}
                     data-ai-hint={card['data-ai-hint']}
                   >
-                    <div
-                      className="absolute inset-0 z-0 bg-gradient-to-b from-black/40 to-black/80"
-                      style={{
-                        backgroundImage: `url('${backgroundImage}')`,
-                        backgroundSize: "cover",
-                        backgroundPosition: "center",
-                        backgroundBlendMode: "overlay",
-                      }}
+                    <HellBackground
+                      className="absolute top-0 left-0 -z-10 h-full w-full"
+                      color={card.color || "#8B0000"}
                     />
+                     <div className="absolute inset-0 z-0 bg-black/50" />
+
 
                     {card.badge && (
                       <div className="absolute top-4 right-4 z-20">

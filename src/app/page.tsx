@@ -8,27 +8,27 @@ const sampleCards: ScrollStackCard[] = [
         title: "أساسيات التصميم",
         subtitle: "تعلم المبادئ الأساسية للتصميم الجرافيكي.",
         badge: "مبتدئ",
-        backgroundImage: "https://placehold.co/1200x800.png",
+        color: "#8B0000",
         "data-ai-hint": "design"
     },
     {
         title: "البرمجة بلغة بايثون",
         subtitle: "من الصفر إلى الاحتراف في لغة بايثون.",
         badge: "متوسط",
-        backgroundImage: "https://placehold.co/1200x800.png",
+        color: "#FA8072",
         "data-ai-hint": "python code"
     },
     {
         title: "التسويق الرقمي المتقدم",
         subtitle: "استراتيجيات حديثة للوصول إلى جمهورك المستهدف.",
         badge: "متقدم",
-        backgroundImage: "https://placehold.co/1200x800.png",
+        color: "#B22222",
         "data-ai-hint": "digital marketing"
     },
     {
         title: "إدارة المشاريع",
         subtitle: "أفضل الممارسات لقيادة المشاريع الناجحة.",
-        backgroundImage: "https://placehold.co/1200x800.png",
+        color: "#DC143C",
         "data-ai-hint": "project management"
     },
 ];
