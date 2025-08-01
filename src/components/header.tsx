@@ -1,8 +1,9 @@
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { LayoutDashboard, Bell, User, LogOut } from 'lucide-react';
+import { LayoutDashboard, Bot, User, LogOut } from 'lucide-react';
 import { CrimsonCanvasIcon } from '@/components/crimson-canvas-icon';
 
 export function Header() {
@@ -24,9 +25,9 @@ export function Header() {
               </Link>
             </Button>
             <Button variant="ghost" size="icon" asChild>
-              <Link href="/notifications">
-                <Bell className="h-5 w-5" />
-                <span className="sr-only">Notifications</span>
+              <Link href="/ai">
+                <Bot className="h-5 w-5" />
+                <span className="sr-only">AI</span>
               </Link>
             </Button>
             <DropdownMenu>

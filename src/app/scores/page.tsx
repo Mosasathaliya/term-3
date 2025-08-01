@@ -2,10 +2,11 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Award, Target, Zap, Clock } from "lucide-react";
+import { Award, Target, Zap, Clock, Settings } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import {
   ChartContainer,
@@ -72,10 +73,18 @@ export default function ScoresPage() {
                 <h1 className="text-3xl font-bold tracking-tight">النتائج</h1>
                 <p className="text-muted-foreground">ملخص تحليلات وأداء التعلم الخاص بك.</p>
             </div>
-             <Button onClick={handleGenerateCertificate} disabled={isGenerating}>
-                <Award className="ml-2 h-4 w-4" />
-                {isGenerating ? 'جارٍ الإنشاء...' : 'إنشاء شهادة'}
-            </Button>
+            <div className="flex items-center gap-2">
+                 <Button onClick={handleGenerateCertificate} disabled={isGenerating}>
+                    <Award className="ml-2 h-4 w-4" />
+                    {isGenerating ? 'جارٍ الإنشاء...' : 'إنشاء شهادة'}
+                </Button>
+                <Button variant="outline" size="icon" asChild>
+                    <Link href="/profile">
+                        <Settings className="h-5 w-5" />
+                        <span className="sr-only">Settings</span>
+                    </Link>
+                </Button>
+            </div>
         </div>
 
         {/* User Profile & Stats */}

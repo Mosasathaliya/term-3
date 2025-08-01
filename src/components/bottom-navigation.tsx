@@ -10,7 +10,6 @@ const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/ai', label: 'AI', icon: Bot },
   { href: '/scores', label: 'Scores', icon: Trophy },
-  { href: '/profile', label: 'Profile', icon: User },
 ];
 
 export function BottomNavigation() {
