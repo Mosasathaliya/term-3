@@ -59,15 +59,21 @@ async function toWav(
   });
 }
 
-// Translation Prompt
-const translatePrompt = ai.definePrompt({
-    name: 'cardTranslatePrompt',
-    input: { schema: z.object({ text: z.string() }) },
-    output: { schema: z.object({ translation: z.string() }) },
-    prompt: `Translate the following English text to Arabic: {{{text}}}`,
+// Single, consolidated prompt
+const cardDataPrompt = ai.definePrompt({
+    name: 'consolidatedCardPrompt',
+    input: { schema: CardDataInputSchema },
+    output: { schema: z.object({ 
+        termTranslation: z.string(),
+        definitionTranslation: z.string(),
+    }) },
+    prompt: `
+        You are a translation and language assistant. For the given English term and definition, provide the Arabic translation for both.
+        English Term: {{{englishTerm}}}
+        English Definition: {{{englishDefinition}}}
+    `,
 });
 
-// Text-to-Speech Generation
 const generateSpeech = async (text: string, voiceName: 'zephyr' | 'autonoe'): Promise<string> => {
     const { media } = await ai.generate({
         model: 'googleai/gemini-2.5-flash-preview-tts',
@@ -93,7 +99,6 @@ const generateSpeech = async (text: string, voiceName: 'zephyr' | 'autonoe'): Pr
     return `data:audio/wav;base64,${wavBase64}`;
 };
 
-
 // Define the consolidated Genkit Flow
 const cardDataFlow = ai.defineFlow(
   {
@@ -102,19 +107,17 @@ const cardDataFlow = ai.defineFlow(
     outputSchema: CardDataOutputSchema,
   },
   async (input) => {
-    // 1. Translate Term and Definition
-    const [termTranslationResult, definitionTranslationResult] = await Promise.all([
-        translatePrompt({ text: input.englishTerm }),
-        translatePrompt({ text: input.englishDefinition })
-    ]);
-
-    const termTranslation = termTranslationResult.output!.translation;
-    const definitionTranslation = definitionTranslationResult.output!.translation;
-
-    // 2. Generate audio for English Term and Arabic Definition
+    // 1. Get translations in one call
+    const translationResult = await cardDataPrompt(input);
+    if (!translationResult.output) {
+        throw new Error("Translation failed to return an output.");
+    }
+    const { termTranslation, definitionTranslation } = translationResult.output;
+    
+    // 2. Generate both audio files in parallel
     const [termAudioUri, definitionAudioUri] = await Promise.all([
         generateSpeech(input.englishTerm, 'zephyr'), // English male voice
-        generateSpeech(definitionTranslation, 'autonoe') // Arabic female voice
+        generateSpeech(definitionTranslation, 'autonoe')  // Arabic female voice
     ]);
 
     return {
