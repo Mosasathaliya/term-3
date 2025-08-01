@@ -81,7 +81,7 @@ const generateSpeech = async (text: string, voiceName: 'zephyr' | 'autonoe'): Pr
         'base64'
     );
 
-    return await toWav(audioBuffer);
+    return toWav(audioBuffer);
 };
 
 // Define the consolidated Genkit Flow
