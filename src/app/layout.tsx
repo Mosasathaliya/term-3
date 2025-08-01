@@ -22,7 +22,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased min-h-screen bg-background">
-        <HellBackground color="#f06b15" className="fixed top-0 left-0 w-screen h-screen -z-10" />
+        <HellBackground color="#d35400" className="fixed top-0 left-0 w-screen h-screen -z-10" />
         <div className="relative flex min-h-screen flex-col">
           <main className="flex-1 container py-8 pb-24 md:pb-8">
             {children}
