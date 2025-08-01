@@ -221,44 +221,7 @@ const generateCards = (): ScrollStackCard[] => {
 };
 
 export default function Home() {
-    const { toast } = useToast();
     const [cards] = React.useState(generateCards);
-    const [activeAudio, setActiveAudio] = React.useState<HTMLAudioElement | null>(null);
-    const spokenIndexes = React.useRef(new Set<number>());
-
-    const handleSpeak = React.useCallback(async (text: string) => {
-        try {
-            const result = await generateSpeech({ text, voice: 'english-male' });
-            const audio = new Audio(result.audioDataUri);
-            
-            if (activeAudio) {
-                activeAudio.pause();
-                activeAudio.currentTime = 0;
-            }
-
-            audio.play();
-            setActiveAudio(audio);
-        } catch (error) {
-            console.error("Speech generation failed:", error);
-            toast({
-                variant: "destructive",
-                title: "Error",
-                description: "Failed to generate audio.",
-            });
-        }
-    }, [activeAudio, toast]);
-
-    const onCardChange = React.useCallback((index: number) => {
-        if (spokenIndexes.current.has(index)) {
-            return;
-        }
-        
-        const card = cards[index];
-        if (card && card.badge !== 'اختبار') {
-            spokenIndexes.current.add(index);
-            handleSpeak(card.title);
-        }
-    }, [cards, handleSpeak]);
 
     return (
         <div className="h-[calc(100vh-theme(spacing.24))] flex flex-col">
@@ -269,9 +232,10 @@ export default function Home() {
                 <ScrollStack 
                     cards={cards} 
                     backgroundColor="bg-transparent"
-                    onCardChange={onCardChange}
                 />
             </div>
         </div>
     );
 }
+
+    
