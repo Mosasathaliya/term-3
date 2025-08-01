@@ -77,7 +77,6 @@ const SlidingCards: React.FC<SlidingCardsProps> = ({
         currentX = clientX;
         const deltaX = currentX - startX;
         applySwipeStyles(deltaX);
-        if (Math.abs(deltaX) > 50) handleEnd();
       });
     };
 
@@ -89,22 +88,10 @@ const SlidingCards: React.FC<SlidingCardsProps> = ({
       const threshold = 50;
       const duration = getDuration();
       const card = getActiveCard();
-      const cardIndex = cardsRef.current.indexOf(card);
-
 
       if (card) {
         card.style.transition = `transform ${duration}ms ease, opacity ${duration}ms ease`;
         
-        if (Math.abs(deltaX) < threshold) {
-            // This is a click, not a swipe
-            if (onCardClick) {
-                const originalIndex = cards.findIndex(c => c.id === card.dataset.id);
-                if (originalIndex !== -1) {
-                    onCardClick(originalIndex);
-                }
-            }
-        }
-
         if (Math.abs(deltaX) > threshold) {
           const direction = Math.sign(deltaX);
           card.style.transform = `perspective(700px) translateZ(-12px) translateY(7px) translateX(${direction * 300}px) rotateY(${direction * 20}deg)`;
@@ -118,6 +105,13 @@ const SlidingCards: React.FC<SlidingCardsProps> = ({
             updatePositions();
           }, duration);
         } else {
+            // This is a click, not a swipe
+            if (onCardClick) {
+                const originalIndex = cards.findIndex(c => c.id.toString() === card.dataset.id);
+                if (originalIndex !== -1) {
+                    onCardClick(originalIndex);
+                }
+            }
           applySwipeStyles(0);
         }
       }
@@ -133,9 +127,11 @@ const SlidingCards: React.FC<SlidingCardsProps> = ({
     updatePositions();
     
     return () => {
-        cardStack.removeEventListener("pointerdown", (e) => handleStart(e.clientX));
-        cardStack.removeEventListener("pointermove", (e) => handleMove(e.clientX));
-        cardStack.removeEventListener("pointerup", handleEnd);
+        if (cardStack) {
+            cardStack.removeEventListener("pointerdown", (e) => handleStart(e.clientX));
+            cardStack.removeEventListener("pointermove", (e) => handleMove(e.clientX));
+            cardStack.removeEventListener("pointerup", handleEnd);
+        }
     }
   }, [cards, onCardClick]);
 
@@ -147,7 +143,7 @@ const SlidingCards: React.FC<SlidingCardsProps> = ({
         className
       )}
     >
-      {cards.map(({ id, title, bgClass = "bg-gradient-to-br from-primary to-accent" }, index) => (
+      {cards.map(({ id, title, bgClass = "bg-gradient-to-br from-primary to-accent" }) => (
         <article
           key={id}
           data-id={id}
