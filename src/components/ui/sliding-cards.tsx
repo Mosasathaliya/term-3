@@ -28,7 +28,7 @@ const SlidingCards: React.FC<SlidingCardsProps> = ({
   onCardClick,
 }) => {
   const cardStackRef = useRef<HTMLDivElement>(null);
-  const cardsRef = useRef<HTMLElement[]>([]);
+  const cardsRef = useRef<(HTMLElement | null)[]>([]);
 
   useEffect(() => {
     const cardStack = cardStackRef.current;
@@ -46,7 +46,8 @@ const SlidingCards: React.FC<SlidingCardsProps> = ({
 
     const updatePositions = () => {
       cardsRef.current.forEach((card, i) => {
-        const offset = i + 1;
+        if (!card) return;
+        const offset = i;
         card.style.zIndex = `${100 - offset}`;
         card.style.transform = `perspective(700px) translateZ(${-12 * offset}px) translateY(${7 * offset}px) translateX(0px) rotateY(0deg)`;
         card.style.opacity = `1`;
@@ -58,79 +59,76 @@ const SlidingCards: React.FC<SlidingCardsProps> = ({
       if (!card) return;
       const rotate = deltaX * 0.2;
       const opacity = 1 - Math.min(Math.abs(deltaX) / 100, 1) * 0.75;
-      card.style.transform = `perspective(700px) translateZ(-12px) translateY(7px) translateX(${deltaX}px) rotateY(${rotate}deg)`;
+      card.style.transform = `perspective(700px) translateZ(0px) translateY(0px) translateX(${deltaX}px) rotateY(${rotate}deg)`;
       card.style.opacity = `${opacity}`;
     };
 
-    const handleStart = (clientX: number) => {
-      if (isSwiping) return;
-      isSwiping = true;
-      startX = currentX = clientX;
-      const card = getActiveCard();
-      card && (card.style.transition = "none");
+    const handleStart = (e: PointerEvent) => {
+        if ((e.target as HTMLElement)?.closest('button')) return;
+        if (isSwiping) return;
+        isSwiping = true;
+        startX = currentX = e.clientX;
+        const card = getActiveCard();
+        card && (card.style.transition = "none");
     };
 
-    const handleMove = (clientX: number) => {
-      if (!isSwiping) return;
-      if (animationFrameId) cancelAnimationFrame(animationFrameId);
-      animationFrameId = requestAnimationFrame(() => {
-        currentX = clientX;
+    const handleMove = (e: PointerEvent) => {
+        if (!isSwiping) return;
+        if (animationFrameId) cancelAnimationFrame(animationFrameId);
+        animationFrameId = requestAnimationFrame(() => {
+            currentX = e.clientX;
+            const deltaX = currentX - startX;
+            applySwipeStyles(deltaX);
+        });
+    };
+
+    const handleEnd = (e: PointerEvent) => {
+        if (!isSwiping) return;
+        isSwiping = false;
+        if (animationFrameId) cancelAnimationFrame(animationFrameId);
+
         const deltaX = currentX - startX;
-        applySwipeStyles(deltaX);
-      });
-    };
+        const threshold = 50;
+        const duration = getDuration();
+        const card = getActiveCard();
 
-    const handleEnd = () => {
-      if (!isSwiping) return;
-      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+        if (card) {
+            card.style.transition = `transform ${duration}ms ease, opacity ${duration}ms ease`;
+            
+            if (Math.abs(deltaX) > threshold) { // Swipe
+                const direction = Math.sign(deltaX);
+                card.style.transform = `perspective(700px) translateZ(0px) translateY(0px) translateX(${direction * 300}px) rotateY(${direction * 20}deg)`;
+                
+                setTimeout(() => {
+                    const newCards = [...cardsRef.current.slice(1), card];
+                    cardsRef.current = newCards;
+                    updatePositions();
+                }, duration);
 
-      const deltaX = currentX - startX;
-      const threshold = 50;
-      const duration = getDuration();
-      const card = getActiveCard();
-
-      if (card) {
-        card.style.transition = `transform ${duration}ms ease, opacity ${duration}ms ease`;
-        
-        if (Math.abs(deltaX) > threshold) {
-          const direction = Math.sign(deltaX);
-          card.style.transform = `perspective(700px) translateZ(-12px) translateY(7px) translateX(${direction * 300}px) rotateY(${direction * 20}deg)`;
-
-          setTimeout(() => {
-            card.style.transform = `perspective(700px) translateZ(-12px) translateY(7px) translateX(${direction * 300}px) rotateY(${-direction * 20}deg)`;
-          }, duration / 2);
-
-          setTimeout(() => {
-            cardsRef.current = [...cardsRef.current.slice(1), card];
-            updatePositions();
-          }, duration);
-        } else {
-            // This is a click, not a swipe
-            if (onCardClick) {
-                const originalIndex = cards.findIndex(c => c.id.toString() === card.dataset.id);
-                if (originalIndex !== -1) {
-                    onCardClick(originalIndex);
+            } else { // Click
+                applySwipeStyles(0);
+                if (onCardClick) {
+                    const originalIndexStr = card.dataset.index;
+                    if (originalIndexStr) {
+                         onCardClick(parseInt(originalIndexStr, 10));
+                    }
                 }
             }
-          applySwipeStyles(0);
         }
-      }
-
-      isSwiping = false;
-      startX = currentX = 0;
+        startX = currentX = 0;
     };
 
-    cardStack.addEventListener("pointerdown", (e) => handleStart(e.clientX));
-    cardStack.addEventListener("pointermove", (e) => handleMove(e.clientX));
+    cardStack.addEventListener("pointerdown", handleStart);
+    cardStack.addEventListener("pointermove", handleMove);
     cardStack.addEventListener("pointerup", handleEnd);
-    cardStack.addEventListener("pointerleave", handleEnd); // Handle case where pointer leaves the element
+    cardStack.addEventListener("pointerleave", handleEnd);
 
     updatePositions();
     
     return () => {
         if (cardStack) {
-            cardStack.removeEventListener("pointerdown", (e) => handleStart(e.clientX));
-            cardStack.removeEventListener("pointermove", (e) => handleMove(e.clientX));
+            cardStack.removeEventListener("pointerdown", handleStart);
+            cardStack.removeEventListener("pointermove",handleMove);
             cardStack.removeEventListener("pointerup", handleEnd);
             cardStack.removeEventListener("pointerleave", handleEnd);
         }
@@ -145,16 +143,17 @@ const SlidingCards: React.FC<SlidingCardsProps> = ({
         className
       )}
     >
-      {cards.map(({ id, title, bgClass = "bg-gradient-to-br from-primary to-accent" }) => (
+      {cards.map((cardContent, index) => (
         <article
-          key={id}
-          data-id={id}
+          key={cardContent.id}
+          data-id={cardContent.id}
+          data-index={index}
           className={cn(
             "card absolute inset-4 grid place-content-center rounded-xl border border-border shadow-md cursor-grab transition-transform ease-in-out text-center p-4",
-            bgClass
+            cardContent.bgClass || "bg-gradient-to-br from-primary to-accent"
           )}
         >
-            <h3 className="font-bold text-lg text-white">{title}</h3>
+            <h3 className="font-bold text-lg text-white">{cardContent.title}</h3>
         </article>
       ))}
     </section>
@@ -162,3 +161,5 @@ const SlidingCards: React.FC<SlidingCardsProps> = ({
 };
 
 export default SlidingCards;
+
+    

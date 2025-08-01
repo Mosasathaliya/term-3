@@ -269,8 +269,12 @@ export default function Home() {
                                     item={currentItem}
                                     cardData={cardDataCache[currentItem.term]}
                                     isLoading={isLoading}
-                                    onTermClick={() => fetchCardData(activeIndex!)}
-                                    onDefinitionSpeak={() => fetchCardData(activeIndex!)}
+                                    onTermClick={() => {
+                                      if(activeIndex !== null) fetchCardData(activeIndex)
+                                    }}
+                                    onDefinitionSpeak={() => {
+                                      if(activeIndex !== null) fetchCardData(activeIndex)
+                                    }}
                                 />
                             </div>
 
@@ -278,10 +282,12 @@ export default function Home() {
                                 <Button onClick={handlePrevious} size="lg">
                                     <ArrowLeft className="mr-2 h-5 w-5" /> Previous
                                 </Button>
-                                <Button onClick={handleCloseModal} variant="ghost" size="icon">
-                                    <X className="h-6 w-6"/>
-                                    <span className="sr-only">Close</span>
-                                </Button>
+                                <DialogClose asChild>
+                                  <Button variant="ghost" size="icon">
+                                      <X className="h-6 w-6"/>
+                                      <span className="sr-only">Close</span>
+                                  </Button>
+                                </DialogClose>
                                 <Button onClick={handleNext} size="lg">
                                     Next <ArrowRight className="ml-2 h-5 w-5" />
                                 </Button>
@@ -293,3 +299,5 @@ export default function Home() {
         </div>
     );
 }
+
+    
