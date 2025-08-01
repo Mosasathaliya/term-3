@@ -123,6 +123,7 @@ const SlidingCards: React.FC<SlidingCardsProps> = ({
     cardStack.addEventListener("pointerdown", (e) => handleStart(e.clientX));
     cardStack.addEventListener("pointermove", (e) => handleMove(e.clientX));
     cardStack.addEventListener("pointerup", handleEnd);
+    cardStack.addEventListener("pointerleave", handleEnd); // Handle case where pointer leaves the element
 
     updatePositions();
     
@@ -131,6 +132,7 @@ const SlidingCards: React.FC<SlidingCardsProps> = ({
             cardStack.removeEventListener("pointerdown", (e) => handleStart(e.clientX));
             cardStack.removeEventListener("pointermove", (e) => handleMove(e.clientX));
             cardStack.removeEventListener("pointerup", handleEnd);
+            cardStack.removeEventListener("pointerleave", handleEnd);
         }
     }
   }, [cards, onCardClick]);
