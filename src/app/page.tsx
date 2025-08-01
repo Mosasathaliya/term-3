@@ -6,7 +6,7 @@ import { getTermData, type TermDataOutput } from '@/ai/flows/term-flow';
 import { getDefinitionData, type DefinitionDataOutput } from '@/ai/flows/definition-flow';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
-import { Loader2, ArrowLeft, ArrowRight, X } from 'lucide-react';
+import { Loader2, ArrowLeft, ArrowRight, X, Volume2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import SlidingCards, { type CardContent } from '@/components/ui/sliding-cards';
 import { Badge } from '@/components/ui/badge';
@@ -103,6 +103,16 @@ const aiTerms = [
 
 type CardData = Partial<TermDataOutput & DefinitionDataOutput>;
 
+const speak = (text: string, lang: string) => {
+    if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = lang;
+        window.speechSynthesis.speak(utterance);
+    } else {
+        alert("Sorry, your browser does not support text-to-speech.");
+    }
+};
+
 const TermCard = ({ 
     item, 
     cardData,
@@ -116,6 +126,9 @@ const TermCard = ({
         <div className="h-full w-full bg-transparent text-white flex flex-col justify-center p-8">
             <h3 className="text-4xl font-bold mb-6 flex items-center gap-4">
                 {item.term}
+                 <Button variant="ghost" size="icon" onClick={() => speak(item.term, 'en-US')}>
+                    <Volume2 />
+                </Button>
             </h3>
 
             <div className="flex items-start gap-4 mb-6">
@@ -137,7 +150,12 @@ const TermCard = ({
             {cardData?.termTranslation && (
                  <div className="mt-6">
                     <Badge variant="secondary">Arabic Translation</Badge>
-                    <p className="text-2xl mt-2">{cardData.termTranslation}</p>
+                     <div className="flex items-center gap-4">
+                        <p className="text-2xl mt-2">{cardData.termTranslation}</p>
+                        <Button variant="ghost" size="icon" onClick={() => speak(cardData.termTranslation!, 'ar-SA')}>
+                            <Volume2 />
+                        </Button>
+                    </div>
                     {cardData.definitionTranslation && <p className="text-lg mt-1 text-white/80">{cardData.definitionTranslation}</p>}
                  </div>
             )}
@@ -263,3 +281,5 @@ export default function Home() {
         </div>
     );
 }
+
+    
