@@ -158,7 +158,7 @@ export default function Home() {
     return (
         <div className="h-[calc(100vh-theme(spacing.24))] flex flex-col">
             <div className="flex items-center justify-between">
-                <h1 className="text-3xl font-bold tracking-tight">THE MODERN WAY OF LEARNING ENGLISH</h1>
+                <h1 className="text-3xl font-bold tracking-tight">الطريقة الحديثة لتعلم اللغة الإنجليزية</h1>
             </div>
             <div className="flex-1 flex items-center justify-center mt-4">
                 <ScrollStack 
