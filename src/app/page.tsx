@@ -7,10 +7,10 @@ import { translateToArabic } from '@/ai/flows/translate-flow';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Loader2, Volume2 } from 'lucide-react';
+import { Loader2, Volume2, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import ScrollStack from '@/components/scroll-stack';
-import type { ScrollStackCard } from '@/components/scroll-stack';
+import { AnimatePresence, motion } from 'framer-motion';
+
 
 const aiTerms = [
     { term: "Algorithm", definition: "A step-by-step computational procedure.", example: "Decision trees for classification tasks.", "data-ai-hint": "abstract algorithm" },
@@ -230,15 +230,41 @@ const TermCard = ({ item }: { item: typeof aiTerms[0] }) => {
 
 
 export default function Home() {
-    const aiTermsAsCards: ScrollStackCard[] = React.useMemo(() => {
-        return aiTerms.map((item) => ({
-            id: item.term,
-            title: item.term,
-            subtitle: item.definition,
-            content: <TermCard item={item} />,
-            'data-ai-hint': item['data-ai-hint'],
-        }));
-    }, []);
+    const [currentIndex, setCurrentIndex] = React.useState(0);
+    const [direction, setDirection] = React.useState(0);
+
+    const handleNext = () => {
+        setDirection(1);
+        setCurrentIndex((prevIndex) => (prevIndex + 1) % aiTerms.length);
+    };
+
+    const handlePrev = () => {
+        setDirection(-1);
+        setCurrentIndex((prevIndex) => (prevIndex - 1 + aiTerms.length) % aiTerms.length);
+    };
+
+    const currentTerm = aiTerms[currentIndex];
+    
+    const variants = {
+        enter: (direction: number) => {
+            return {
+                x: direction > 0 ? 1000 : -1000,
+                opacity: 0
+            };
+        },
+        center: {
+            zIndex: 1,
+            x: 0,
+            opacity: 1
+        },
+        exit: (direction: number) => {
+            return {
+                zIndex: 0,
+                x: direction < 0 ? 1000 : -1000,
+                opacity: 0
+            };
+        }
+    };
 
     return (
         <div className="h-full w-full flex flex-col">
@@ -246,13 +272,35 @@ export default function Home() {
                  <h1 className="text-4xl font-bold tracking-tight mb-2">الطريقة الحديثة لتعلم اللغة الإنجليزية</h1>
                  <p className="text-xl text-muted-foreground">استكشف المصطلحات والمفاهيم التفاعلية باستخدام البطاقات التعليمية.</p>
             </div>
-            <div className="flex-1 flex flex-col items-center justify-center py-8">
-                 <div className="w-full max-w-4xl h-[450px]">
-                    <ScrollStack cards={aiTermsAsCards} />
+            <div className="flex-1 flex flex-col items-center justify-center py-8 relative">
+                 <div className="w-full max-w-4xl h-[450px] relative overflow-hidden">
+                    <AnimatePresence initial={false} custom={direction}>
+                        <motion.div
+                            key={currentIndex}
+                            custom={direction}
+                            variants={variants}
+                            initial="enter"
+                            animate="center"
+                            exit="exit"
+                            transition={{
+                                x: { type: "spring", stiffness: 300, damping: 30 },
+                                opacity: { duration: 0.2 }
+                            }}
+                            className="absolute w-full h-full"
+                        >
+                            <TermCard item={currentTerm} />
+                        </motion.div>
+                    </AnimatePresence>
                  </div>
+                 <div className="flex gap-4 mt-4">
+                    <Button onClick={handlePrev} size="lg">
+                        <ArrowLeft className="mr-2 h-5 w-5" /> Previous
+                    </Button>
+                    <Button onClick={handleNext} size="lg">
+                        Next <ArrowRight className="ml-2 h-5 w-5" />
+                    </Button>
+                </div>
             </div>
         </div>
     );
 }
-
-    
