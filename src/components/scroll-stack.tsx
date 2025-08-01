@@ -23,7 +23,6 @@ interface ScrollStackProps {
   cardHeight?: string;
   animationDuration?: string;
   className?: string;
-  onCardChange?: (index: number) => void;
 }
 
 const ScrollStack: React.FC<ScrollStackProps> = ({
@@ -32,7 +31,6 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
   cardHeight = "60vh",
   animationDuration = "0.5s",
   className = "",
-  onCardChange
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeCardIndex, setActiveCardIndex] = useState(0);
@@ -49,17 +47,8 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
   useEffect(() => {
     if (!isExpanded) {
       setActiveCardIndex(0);
-    } else {
-       // Trigger for the first card when expanded
-       onCardChange?.(0);
     }
-  }, [isExpanded, onCardChange]);
-  
-  useEffect(() => {
-      if (isExpanded) {
-          onCardChange?.(activeCardIndex);
-      }
-  }, [activeCardIndex, isExpanded, onCardChange]);
+  }, [isExpanded]);
 
   const handleNext = () => {
     setActiveCardIndex((prev) => Math.min(prev + 1, cardCount - 1));
@@ -166,6 +155,7 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
                 >
                     {cards.map((card, index) => {
                         const cardTransform = getCardTransform(index);
+                        const isActive = index === activeCardIndex;
                         return (
                             <motion.div
                                 key={card.id}
@@ -199,19 +189,19 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
                                 )}
 
                                 <div className="relative z-10 p-5 sm:p-6 md:p-8 h-full flex items-center">
-                                    {card.content ? (
-                                    card.content
+                                    {isActive && card.content ? (
+                                      card.content
                                     ) : (
-                                    <div className="max-w-lg">
+                                      <div className="max-w-lg">
                                         <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight mb-4">
-                                        {card.title}
+                                          {card.title}
                                         </h3>
                                         {card.subtitle && (
-                                        <p className="text-lg text-white/80">
+                                          <p className="text-lg text-white/80">
                                             {card.subtitle}
-                                        </p>
+                                          </p>
                                         )}
-                                    </div>
+                                      </div>
                                     )}
                                 </div>
                             </motion.div>
