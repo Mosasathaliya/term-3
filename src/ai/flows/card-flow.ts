@@ -59,21 +59,6 @@ async function toWav(
   });
 }
 
-// Single, consolidated prompt for translation
-const translationPrompt = ai.definePrompt({
-    name: 'translationPrompt',
-    input: { schema: CardDataInputSchema },
-    output: { schema: z.object({ 
-        termTranslation: z.string(),
-        definitionTranslation: z.string(),
-    }) },
-    prompt: `
-        You are a translation assistant. For the given English term and definition, provide the Arabic translation for both.
-        English Term: {{{englishTerm}}}
-        English Definition: {{{englishDefinition}}}
-    `,
-});
-
 // Reusable speech generation function
 const generateSpeech = async (text: string, voiceName: 'zephyr' | 'autonoe'): Promise<string> => {
     const { media } = await ai.generate({
@@ -108,19 +93,34 @@ const cardDataFlow = ai.defineFlow(
     outputSchema: CardDataOutputSchema,
   },
   async (input) => {
-    // 1. Get translations
+    // 1. Get translations using a single, powerful prompt
+    const translationPrompt = ai.definePrompt({
+        name: 'translationPrompt',
+        input: { schema: CardDataInputSchema },
+        output: { schema: z.object({ 
+            termTranslation: z.string(),
+            definitionTranslation: z.string(),
+        }) },
+        prompt: `
+            You are a translation assistant. For the given English term and definition, provide the Arabic translation for both.
+            English Term: {{{englishTerm}}}
+            English Definition: {{{englishDefinition}}}
+        `,
+    });
+    
     const translationResult = await translationPrompt(input);
     if (!translationResult.output) {
         throw new Error("Translation failed to return an output.");
     }
     const { termTranslation, definitionTranslation } = translationResult.output;
     
-    // 2. Generate both audio files in parallel
+    // 2. Generate both audio files in parallel to be efficient
     const [termAudioUri, definitionAudioUri] = await Promise.all([
         generateSpeech(input.englishTerm, 'zephyr'), // English male voice
         generateSpeech(definitionTranslation, 'autonoe')  // Arabic female voice
     ]);
 
+    // 3. Return all data in one object
     return {
         termTranslation,
         termAudioUri,
