@@ -4,7 +4,7 @@
 import * as React from 'react';
 import { getCardData } from '@/ai/flows/card-flow';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Loader2, Volume2, ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import SlidingCards, { type CardContent } from '@/components/ui/sliding-cards';
@@ -261,6 +261,9 @@ export default function Home() {
                 <DialogContent className="w-full max-w-2xl h-[90vh] max-h-[500px] bg-card/80 backdrop-blur-lg border-primary/50 text-white p-0 flex flex-col">
                    {currentItem && (
                         <>
+                            <DialogHeader>
+                                <DialogTitle className="sr-only">{currentItem.term}</DialogTitle>
+                            </DialogHeader>
                             <div className="flex-grow">
                                 <TermCard 
                                     item={currentItem}
@@ -290,3 +293,5 @@ export default function Home() {
         </div>
     );
 }
+
+    
