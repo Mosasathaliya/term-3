@@ -4,7 +4,7 @@
 import * as React from 'react';
 import { getCardData } from '@/ai/flows/card-flow';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { Loader2, Volume2, ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import SlidingCards, { type CardContent } from '@/components/ui/sliding-cards';
