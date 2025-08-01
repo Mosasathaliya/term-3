@@ -54,9 +54,10 @@ const fragmentShaderSource = `
   #define PI 3.14159265359
   #define IS_ROTATE false
 
-  vec4 effect(vec2 screenSize, vec2 screen_coords) {
-      float pixel_size = length(screenSize.xy) / PIXEL_FILTER;
-      vec2 uv = (floor(screen_coords.xy*(1./pixel_size))*pixel_size - 0.5*screenSize.xy)/length(screenSize.xy) - OFFSET;
+  void main() {
+      float pixel_size = length(iResolution.xy) / PIXEL_FILTER;
+      vec2 screen_coords = gl_FragCoord.xy;
+      vec2 uv = (floor(screen_coords.xy*(1./pixel_size))*pixel_size - 0.5*iResolution.xy)/length(iResolution.xy) - OFFSET;
       float uv_len = length(uv);
 
       float speed = (SPIN_ROTATION*SPIN_EASE*0.2);
@@ -66,7 +67,7 @@ const fragmentShaderSource = `
       speed += 302.2;
 
       float new_pixel_angle = atan(uv.y, uv.x) + speed - SPIN_EASE*20.*(1.*SPIN_AMOUNT*uv_len + (1. - 1.*SPIN_AMOUNT));
-      vec2 mid = (screenSize.xy/length(screenSize.xy))/2.;
+      vec2 mid = (iResolution.xy/length(iResolution.xy))/2.;
       uv = (vec2((uv_len * cos(new_pixel_angle) + mid.x), (uv_len * sin(new_pixel_angle) + mid.y)) - mid);
 
       uv *= 30.;
@@ -86,15 +87,8 @@ const fragmentShaderSource = `
       float c3p = 1. - min(1., c1p + c2p);
       float light = (LIGTHING - 0.2)*max(c1p*5. - 4., 0.) + LIGTHING*max(c2p*5. - 4., 0.);
 
-      return (0.3/CONTRAST)*COLOUR_1 + (1. - 0.3/CONTRAST)*(COLOUR_1*c1p + COLOUR_2*c2p + vec4(c3p*COLOUR_3.rgb, c3p*COLOUR_1.a)) + light;
-  }
-
-  void main() {
-      vec4 fragColor;
-      vec2 fragCoord = gl_FragCoord.xy;
-      vec2 uv = fragCoord/iResolution.xy;
-      fragColor = effect(iResolution.xy, uv * iResolution.xy);
-      gl_FragColor = fragColor;
+      vec4 finalColor = (0.3/CONTRAST)*COLOUR_1 + (1. - 0.3/CONTRAST)*(COLOUR_1*c1p + COLOUR_2*c2p + vec4(c3p*COLOUR_3.rgb, c3p*COLOUR_1.a)) + light;
+      gl_FragColor = finalColor;
   }
 `;
 
