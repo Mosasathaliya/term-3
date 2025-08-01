@@ -111,13 +111,13 @@ const TermCard = ({
     item, 
     cardData,
     isLoading,
-    onTermClick,
+    onTermSpeak,
     onDefinitionSpeak,
  }: { 
     item: typeof aiTerms[0],
     cardData: CardData | null,
     isLoading: boolean,
-    onTermClick: () => void,
+    onTermSpeak: () => void,
     onDefinitionSpeak: () => void,
 }) => {
     
@@ -135,7 +135,7 @@ const TermCard = ({
                     variant="ghost"
                     size="icon"
                     onClick={() => {
-                        onTermClick();
+                        onTermSpeak();
                         cardData?.termAudioUri && playAudio(cardData.termAudioUri);
                     }}
                     disabled={isLoading}
@@ -269,11 +269,11 @@ export default function Home() {
                                     item={currentItem}
                                     cardData={cardDataCache[currentItem.term]}
                                     isLoading={isLoading}
-                                    onTermClick={() => {
-                                      if(activeIndex !== null) fetchCardData(activeIndex)
+                                    onTermSpeak={() => {
+                                      if(activeIndex !== null && !cardDataCache[currentItem.term]) fetchCardData(activeIndex)
                                     }}
                                     onDefinitionSpeak={() => {
-                                      if(activeIndex !== null) fetchCardData(activeIndex)
+                                      if(activeIndex !== null && !cardDataCache[currentItem.term]) fetchCardData(activeIndex)
                                     }}
                                 />
                             </div>
@@ -299,7 +299,3 @@ export default function Home() {
         </div>
     );
 }
-
-    
-
-    

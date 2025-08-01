@@ -59,21 +59,22 @@ async function toWav(
   });
 }
 
-// Single, consolidated prompt
-const cardDataPrompt = ai.definePrompt({
-    name: 'consolidatedCardPrompt',
+// Single, consolidated prompt for translation
+const translationPrompt = ai.definePrompt({
+    name: 'translationPrompt',
     input: { schema: CardDataInputSchema },
     output: { schema: z.object({ 
         termTranslation: z.string(),
         definitionTranslation: z.string(),
     }) },
     prompt: `
-        You are a translation and language assistant. For the given English term and definition, provide the Arabic translation for both.
+        You are a translation assistant. For the given English term and definition, provide the Arabic translation for both.
         English Term: {{{englishTerm}}}
         English Definition: {{{englishDefinition}}}
     `,
 });
 
+// Reusable speech generation function
 const generateSpeech = async (text: string, voiceName: 'zephyr' | 'autonoe'): Promise<string> => {
     const { media } = await ai.generate({
         model: 'googleai/gemini-2.5-flash-preview-tts',
@@ -107,8 +108,8 @@ const cardDataFlow = ai.defineFlow(
     outputSchema: CardDataOutputSchema,
   },
   async (input) => {
-    // 1. Get translations in one call
-    const translationResult = await cardDataPrompt(input);
+    // 1. Get translations
+    const translationResult = await translationPrompt(input);
     if (!translationResult.output) {
         throw new Error("Translation failed to return an output.");
     }
