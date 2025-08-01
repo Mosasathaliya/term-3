@@ -104,6 +104,7 @@ const aiTerms = [
 type CardData = {
   termTranslation: string;
   termAudioUri: string;
+  definitionTranslation: string;
   definitionAudioUri: string;
 };
 
@@ -136,16 +137,19 @@ const TermCard = ({
                         <PopoverTrigger asChild>
                             <span 
                                 className="cursor-pointer hover:text-primary transition-colors flex items-center gap-4"
-                                onClick={() => cardData?.termAudioUri && playAudio(cardData.termAudioUri)}
+                                onClick={() => {
+                                    onTermClick();
+                                    cardData?.termAudioUri && playAudio(cardData.termAudioUri);
+                                }}
                              >
-                                 {isLoading ? 
+                                 {isLoading && !cardData?.termAudioUri ? 
                                     <Loader2 className="h-6 w-6 animate-spin" /> : 
                                     <Volume2 className="h-6 w-6" />
                                  }
                                 {item.term}
                             </span>
                         </PopoverTrigger>
-                        <PopoverContent onOpenAutoFocus={onTermClick} className="w-auto bg-card text-card-foreground">
+                        <PopoverContent onOpenAutoFocus={(e) => e.preventDefault()} className="w-auto bg-card text-card-foreground">
                              {isLoading || !cardData ? <Loader2 className="h-5 w-5 animate-spin" /> : <p className="text-lg">{cardData.termTranslation}</p>}
                         </PopoverContent>
                     </Popover>
@@ -156,11 +160,14 @@ const TermCard = ({
                      <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => cardData?.definitionAudioUri && playAudio(cardData.definitionAudioUri)}
-                        disabled={isLoading || !cardData}
+                        onClick={() => {
+                            onDefinitionSpeak();
+                            cardData?.definitionAudioUri && playAudio(cardData.definitionAudioUri);
+                        }}
+                        disabled={isLoading}
                         className="flex-shrink-0"
                     >
-                        {isLoading ?
+                        {isLoading && !cardData?.definitionAudioUri ?
                             <Loader2 className="h-6 w-6 animate-spin" /> :
                             <Volume2 className="h-6 w-6" />
                         }
@@ -178,19 +185,17 @@ const TermCard = ({
 };
 
 
+const CARDS_TO_SHOW = 5;
+
 export default function Home() {
     const { toast } = useToast();
-    const [currentIndex, setCurrentIndex] = React.useState(0);
-    const [direction, setDirection] = React.useState(0);
+    const [activeIndex, setActiveIndex] = React.useState(0);
     const [cardDataCache, setCardDataCache] = React.useState<Record<string, CardData>>({});
     const [isLoading, setIsLoading] = React.useState(false);
 
-    const currentTerm = aiTerms[currentIndex];
-    const currentCardData = cardDataCache[currentTerm.term];
-
     const fetchCardData = React.useCallback(async (index: number) => {
         const term = aiTerms[index];
-        if (cardDataCache[term.term] || isLoading) return;
+        if (!term || cardDataCache[term.term]) return;
 
         setIsLoading(true);
         try {
@@ -209,39 +214,13 @@ export default function Home() {
         } finally {
             setIsLoading(false);
         }
-    }, [cardDataCache, isLoading, toast]);
+    }, [cardDataCache, toast]);
 
-
-    React.useEffect(() => {
-        fetchCardData(currentIndex);
-    }, [currentIndex, fetchCardData]);
-
-    const handleNext = () => {
-        setDirection(1);
-        setCurrentIndex((prevIndex) => (prevIndex + 1) % aiTerms.length);
+    const handleCardClick = (index: number) => {
+        setActiveIndex(index);
+        fetchCardData(index);
     };
 
-    const handlePrev = () => {
-        setDirection(-1);
-        setCurrentIndex((prevIndex) => (prevIndex - 1 + aiTerms.length) % aiTerms.length);
-    };
-    
-    const variants = {
-        enter: (direction: number) => ({
-            x: direction > 0 ? 1000 : -1000,
-            opacity: 0
-        }),
-        center: {
-            zIndex: 1,
-            x: 0,
-            opacity: 1
-        },
-        exit: (direction: number) => ({
-            zIndex: 0,
-            x: direction < 0 ? 1000 : -1000,
-            opacity: 0
-        })
-    };
 
     return (
         <div className="h-full w-full flex flex-col">
@@ -249,41 +228,76 @@ export default function Home() {
                  <h1 className="text-4xl font-bold tracking-tight mb-2">الطريقة الحديثة لتعلم اللغة الإنجليزية</h1>
                  <p className="text-xl text-muted-foreground">استكشف المصطلحات والمفاهيم التفاعلية باستخدام البطاقات التعليمية.</p>
             </div>
-            <div className="flex-1 flex flex-col items-center justify-center py-8 relative">
-                 <div className="w-full max-w-4xl h-[450px] relative overflow-hidden">
-                    <AnimatePresence initial={false} custom={direction}>
-                        <motion.div
-                            key={currentIndex}
-                            custom={direction}
-                            variants={variants}
-                            initial="enter"
-                            animate="center"
-                            exit="exit"
-                            transition={{
-                                x: { type: "spring", stiffness: 300, damping: 30 },
-                                opacity: { duration: 0.2 }
-                            }}
-                            className="absolute w-full h-full"
-                        >
-                            <TermCard 
-                                item={currentTerm} 
-                                cardData={currentCardData}
-                                isLoading={isLoading}
-                                onTermClick={() => {}}
-                                onDefinitionSpeak={() => {}}
-                            />
-                        </motion.div>
-                    </AnimatePresence>
-                 </div>
-                 <div className="flex gap-4 mt-4">
-                    <Button onClick={handlePrev} size="lg">
+            <div className="flex-1 w-full flex flex-col items-center justify-center relative">
+                <AnimatePresence>
+                    {aiTerms.slice(0, CARDS_TO_SHOW).map((item, index) => {
+                         const isActive = index === activeIndex;
+                         const isVisible = index <= activeIndex + (CARDS_TO_SHOW - 1);
+
+                         if (!isVisible) return null;
+
+                         return (
+                            <motion.div
+                                key={item.term}
+                                className="absolute w-full max-w-xl h-[450px]"
+                                style={{
+                                    transformOrigin: 'bottom center',
+                                }}
+                                initial={{ 
+                                    y: -50,
+                                    scale: 0.8,
+                                    opacity: 0,
+                                }}
+                                animate={{
+                                    y: isActive ? 0 : -30 * (activeIndex - index),
+                                    scale: isActive ? 1 : 1 - (0.05 * (activeIndex - index)),
+                                    zIndex: aiTerms.length - index,
+                                    opacity: 1,
+                                }}
+                                exit={{
+                                    y: 50,
+                                    opacity: 0,
+                                    scale: 0.9,
+                                }}
+                                transition={{
+                                    type: 'spring',
+                                    stiffness: 300,
+                                    damping: 30,
+                                }}
+                                onClick={() => handleCardClick(index)}
+                            >
+                                <TermCard 
+                                    item={item}
+                                    cardData={cardDataCache[item.term]}
+                                    isLoading={isLoading && activeIndex === index}
+                                    onTermClick={() => fetchCardData(index)}
+                                    onDefinitionSpeak={() => fetchCardData(index)}
+                                />
+                            </motion.div>
+                         )
+                    }).reverse()
+                    
+                    }
+                </AnimatePresence>
+            </div>
+             <div className="flex gap-4 justify-center py-8">
+                    <Button 
+                        onClick={() => setActiveIndex(p => Math.max(0, p - 1))}
+                        disabled={activeIndex === 0}
+                        size="lg"
+                    >
                         <ArrowLeft className="mr-2 h-5 w-5" /> Previous
                     </Button>
-                    <Button onClick={handleNext} size="lg">
+                    <Button 
+                        onClick={() => setActiveIndex(p => Math.min(aiTerms.length - 1, p + 1))}
+                        disabled={activeIndex >= aiTerms.length - 1}
+                        size="lg"
+                    >
                         Next <ArrowRight className="ml-2 h-5 w-5" />
                     </Button>
-                </div>
             </div>
         </div>
     );
 }
+
+    
