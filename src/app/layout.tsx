@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { BottomNavigation } from '@/components/bottom-navigation';
 import { Toaster } from "@/components/ui/toaster";
-import { CrimsonCanvasIcon } from '@/components/crimson-canvas-icon';
 import HellBackground from '@/components/hell-background';
 
 export const metadata: Metadata = {
@@ -31,8 +30,6 @@ export default function RootLayout({
           <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
             <div className="container flex h-16 items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <CrimsonCanvasIcon />
-                    <span className="font-bold">Crimson Canvas</span>
                 </div>
             </div>
           </header>
