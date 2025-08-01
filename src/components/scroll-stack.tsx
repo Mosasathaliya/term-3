@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import HellBackground from "./hell-background";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { ArrowUp, ArrowDown, X } from "lucide-react";
 import { Button } from "./ui/button";
 
 export interface ScrollStackCard {
@@ -219,9 +219,6 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
                     >
                         {cards.slice(0, 5).map((card, index) => {
                         const cardTransform = getCardTransform(index);
-                        const backgroundImage =
-                            card.backgroundImage ||
-                            defaultBackgrounds[index % defaultBackgrounds.length];
 
                         return (
                             <div
@@ -279,9 +276,12 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
                         );
                         })}
                     </div>
-                     <div className="absolute inset-x-0 bottom-16 z-[999] flex justify-between px-8 text-white/50 pointer-events-none">
-                        <ArrowLeft className="h-8 w-8 animate-pulse" />
-                        <ArrowRight className="h-8 w-8 animate-pulse" />
+                     <div className="absolute inset-x-0 bottom-16 z-[999] flex justify-center text-white/50 pointer-events-none">
+                        <div className="flex flex-col items-center gap-1">
+                          <ArrowUp className="h-6 w-6 animate-pulse" />
+                          <span className="text-xs">اسحب</span>
+                          <ArrowDown className="h-6 w-6 animate-pulse" />
+                        </div>
                     </div>
                     </div>
                 </div>
