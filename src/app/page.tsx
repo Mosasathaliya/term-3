@@ -6,10 +6,9 @@ import { getCardData } from '@/ai/flows/card-flow';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Loader2, Volume2, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Loader2, Volume2, ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { AnimatePresence, motion } from 'framer-motion';
-
 
 const aiTerms = [
     { term: "Algorithm", definition: "A step-by-step computational procedure.", example: "Decision trees for classification tasks.", "data-ai-hint": "abstract algorithm" },
@@ -130,7 +129,7 @@ const TermCard = ({
     };
 
     return (
-        <Card className="h-full w-full bg-card/50 backdrop-blur-sm border-0 flex flex-col justify-center text-white">
+        <Card className="h-full w-full bg-transparent border-0 flex flex-col justify-center text-white">
             <CardContent className="p-8 h-full flex flex-col justify-center">
                 <h3 className="text-4xl font-bold mb-6">
                     <Popover>
@@ -185,20 +184,15 @@ const TermCard = ({
 };
 
 
-const CARDS_TO_SHOW = 5;
-
 export default function Home() {
     const { toast } = useToast();
-    const [activeIndex, setActiveIndex] = React.useState(0);
+    const [activeIndex, setActiveIndex] = React.useState<number | null>(null);
     const [cardDataCache, setCardDataCache] = React.useState<Record<string, CardData>>({});
     const [isLoading, setIsLoading] = React.useState(false);
 
-    // Limit the number of cards to avoid performance issues
-    const displayedCards = React.useMemo(() => aiTerms.slice(0, CARDS_TO_SHOW), []);
-
     const fetchCardData = React.useCallback(async (index: number) => {
-        const term = displayedCards[index];
-        if (!term || cardDataCache[term.term]) return; // Don't fetch if already in cache
+        const term = aiTerms[index];
+        if (!term || cardDataCache[term.term]) return;
 
         setIsLoading(true);
         try {
@@ -217,19 +211,32 @@ export default function Home() {
         } finally {
             setIsLoading(false);
         }
-    }, [cardDataCache, toast, displayedCards]);
-
-    // Pre-fetch data for the first card on mount
-    React.useEffect(() => {
-        fetchCardData(0);
-    }, [fetchCardData]);
-
+    }, [cardDataCache, toast]);
+    
     const handleCardClick = (index: number) => {
         setActiveIndex(index);
-        // Fetch data only if it's not already cached
         fetchCardData(index);
     };
 
+    const handleCloseModal = () => {
+        setActiveIndex(null);
+    };
+
+    const handleNext = () => {
+        if (activeIndex === null) return;
+        const nextIndex = (activeIndex + 1) % aiTerms.length;
+        setActiveIndex(nextIndex);
+        fetchCardData(nextIndex);
+    };
+
+    const handlePrevious = () => {
+        if (activeIndex === null) return;
+        const prevIndex = (activeIndex - 1 + aiTerms.length) % aiTerms.length;
+        setActiveIndex(prevIndex);
+        fetchCardData(prevIndex);
+    };
+
+    const currentItem = activeIndex !== null ? aiTerms[activeIndex] : null;
 
     return (
         <div className="h-full w-full flex flex-col">
@@ -237,77 +244,53 @@ export default function Home() {
                  <h1 className="text-4xl font-bold tracking-tight mb-2">الطريقة الحديثة لتعلم اللغة الإنجليزية</h1>
                  <p className="text-xl text-muted-foreground">استكشف المصطلحات والمفاهيم التفاعلية باستخدام البطاقات التعليمية.</p>
             </div>
-            <div className="flex-1 w-full flex flex-col items-center justify-center relative">
-                <AnimatePresence>
-                    {displayedCards.map((item, index) => {
-                         const isActive = index === activeIndex;
-                         const isBehind = index < activeIndex;
+            
+            <div className="flex-1 w-full p-4 md:p-8">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                    {aiTerms.map((item, index) => (
+                        <Card 
+                            key={item.term}
+                            onClick={() => handleCardClick(index)}
+                            className="bg-card/50 backdrop-blur-sm p-4 flex items-center justify-center text-center cursor-pointer hover:bg-primary/20 transition-all aspect-video"
+                        >
+                            <h2 className="text-lg font-semibold text-white">{item.term}</h2>
+                        </Card>
+                    ))}
+                </div>
+            </div>
 
-                         // Don't render cards that have already been swiped away
-                         if (isBehind) return null;
-
-                         return (
-                            <motion.div
-                                key={item.term}
-                                className="absolute w-full max-w-xl h-[450px]"
-                                style={{
-                                    transformOrigin: 'bottom center',
-                                }}
-                                initial={{ 
-                                    y: 0,
-                                    scale: 1,
-                                    opacity: 0,
-                                }}
-                                animate={{
-                                    y: -30 * (index - activeIndex),
-                                    scale: 1 - (0.05 * (index - activeIndex)),
-                                    zIndex: displayedCards.length - index,
-                                    opacity: 1,
-                                }}
-                                exit={{
-                                    y: 50,
-                                    opacity: 0,
-                                    scale: 0.9,
-                                }}
-                                transition={{
-                                    type: 'spring',
-                                    stiffness: 300,
-                                    damping: 30,
-                                }}
-                                // Make the card clickable to bring it to front
-                                onClick={() => handleCardClick(index)}
-                            >
+            <Dialog open={activeIndex !== null} onOpenChange={(isOpen) => !isOpen && handleCloseModal()}>
+                <DialogContent className="w-full max-w-2xl h-[90vh] max-h-[500px] bg-card/80 backdrop-blur-lg border-primary/50 text-white p-0 flex flex-col">
+                   {currentItem && (
+                        <>
+                            <div className="flex-grow">
                                 <TermCard 
-                                    item={item}
-                                    cardData={cardDataCache[item.term]}
-                                    isLoading={isLoading && activeIndex === index}
-                                    // Pass fetch functions to be called on specific interactions
-                                    onTermClick={() => fetchCardData(index)}
-                                    onDefinitionSpeak={() => fetchCardData(index)}
+                                    item={currentItem}
+                                    cardData={cardDataCache[currentItem.term]}
+                                    isLoading={isLoading}
+                                    onTermClick={() => fetchCardData(activeIndex!)}
+                                    onDefinitionSpeak={() => fetchCardData(activeIndex!)}
                                 />
-                            </motion.div>
-                         )
-                    }).reverse() // Reverse to stack cards correctly
-                    
-                    }
-                </AnimatePresence>
-            </div>
-             <div className="flex gap-4 justify-center py-8">
-                    <Button 
-                        onClick={() => setActiveIndex(p => Math.max(0, p - 1))}
-                        disabled={activeIndex === 0}
-                        size="lg"
-                    >
-                        <ArrowLeft className="mr-2 h-5 w-5" /> Previous
-                    </Button>
-                    <Button 
-                        onClick={() => setActiveIndex(p => Math.min(displayedCards.length - 1, p + 1))}
-                        disabled={activeIndex >= displayedCards.length - 1}
-                        size="lg"
-                    >
-                        Next <ArrowRight className="ml-2 h-5 w-5" />
-                    </Button>
-            </div>
+                            </div>
+
+                            <div className="flex-shrink-0 p-4 border-t border-white/10 flex justify-between items-center">
+                                <Button onClick={handlePrevious} size="lg">
+                                    <ArrowLeft className="mr-2 h-5 w-5" /> Previous
+                                </Button>
+                                <Button onClick={handleCloseModal} variant="ghost" size="icon">
+                                    <X className="h-6 w-6"/>
+                                    <span className="sr-only">Close</span>
+                                </Button>
+                                <Button onClick={handleNext} size="lg">
+                                    Next <ArrowRight className="ml-2 h-5 w-5" />
+                                </Button>
+                            </div>
+                        </>
+                   )}
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
+
+    
