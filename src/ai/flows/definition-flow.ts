@@ -65,23 +65,22 @@ const definitionDataFlow = ai.defineFlow(
   },
   async (input) => {
     // 1. Get translation
-    const translationPrompt = ai.definePrompt({
-        name: 'definitionTranslationPrompt',
-        input: { schema: DefinitionDataInputSchema },
-        output: { schema: z.object({ 
-            definitionTranslation: z.string().describe("The Arabic translation of the definition."),
-        }) },
+    const translationResult = await ai.generate({
         prompt: `
             You are an expert English to Arabic translator. Provide the Arabic translation for the given English definition.
-            English Definition: {{{englishDefinition}}}
+            English Definition: ${input.englishDefinition}
         `,
+        output: {
+            schema: z.object({
+                definitionTranslation: z.string().describe("The Arabic translation of the definition."),
+            }),
+        }
     });
-    
-    const translationResult = await translationPrompt(input);
-    if (!translationResult.output) {
+
+    const definitionTranslation = translationResult.output?.definitionTranslation;
+    if (!definitionTranslation) {
         throw new Error("Translation failed to return an output.");
     }
-    const { definitionTranslation } = translationResult.output;
     
     // 2. Generate audio for the Arabic definition
     const { media } = await ai.generate({
