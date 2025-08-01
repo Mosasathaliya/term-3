@@ -1,6 +1,8 @@
+
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import HellBackground from "./hell-background";
+import { motion, AnimatePresence } from "framer-motion";
 
 export interface ScrollStackCard {
   title: string;
@@ -37,6 +39,7 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
   intersectionThreshold = 0.1,
   className = "",
 }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
   const scrollableSectionRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLDivElement>(null);
   const cardsContainerRef = useRef<HTMLDivElement>(null);
@@ -54,6 +57,8 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
   };
 
   useEffect(() => {
+    if (!isExpanded) return;
+
     const observer = new IntersectionObserver(
       (entries) => {
         const [entry] = entries;
@@ -110,7 +115,7 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
       scrollElement?.removeEventListener("scroll", handleScroll);
       if (sectionRef.current) observer.unobserve(sectionRef.current);
     };
-  }, [cardCount, sectionHeightMultiplier, intersectionThreshold]);
+  }, [isExpanded, cardCount, sectionHeightMultiplier, intersectionThreshold]);
 
   const getCardTransform = (index: number) => {
     const isVisible = isIntersecting && activeCardIndex >= index;
@@ -130,92 +135,147 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
   };
 
   return (
-    <section
-      ref={scrollableSectionRef}
-      className="relative max-h-screen w-full lg:w-[100%] overflow-y-scroll 
-      scrollbar-thin scrollbar-thumb-gray-500 scrollbar-track-gray-300"
-    >
-      <div
-        ref={sectionRef}
-        className={`relative ${className}`}
-        style={{ height: `${sectionHeightMultiplier * 85}vh` }}
-      >
-        <div
-          className={`sticky top-0 w-full h-screen flex items-center 
-            justify-center overflow-hidden ${backgroundColor}`} // Applied as a Tailwind class
-        >
-          <div className="container px-6 lg:px-8 mx-auto h-full flex flex-col justify-center">
-            <div
-              ref={cardsContainerRef}
-              className="relative w-full max-w-5xl mx-auto flex-shrink-0"
-              style={{ height: cardHeight }}
-            >
-              {cards.slice(0, 5).map((card, index) => {
-                const cardTransform = getCardTransform(index);
-                const backgroundImage =
-                  card.backgroundImage ||
-                  defaultBackgrounds[index % defaultBackgrounds.length];
-
-                return (
-                  <div
-                    key={index}
-                    className={`absolute z-50 overflow-hidden shadow-xl 
-                      transition-all duration-300`}
-                    style={{
-                      ...cardStyle,
-                      top: 0,
-                      left: "50%",
-                      transform: `translateX(-50%) ${cardTransform.transform}`,
-                      width: "100%",
-                      maxWidth: "100%",
-                      opacity: cardTransform.opacity,
-                      zIndex: cardTransform.zIndex,
-                      pointerEvents:
-                        cardTransform.pointerEvents as React.CSSProperties["pointerEvents"],
-                    }}
-                    data-ai-hint={card['data-ai-hint']}
-                  >
-                    <HellBackground
+    <div className="w-full h-full">
+      <AnimatePresence>
+        {!isExpanded && (
+          <motion.div
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -50, transition: { duration: 0.2 } }}
+            onClick={() => setIsExpanded(true)}
+            className="cursor-pointer w-full h-full"
+          >
+            <div className="relative w-full h-[200px] max-w-5xl mx-auto">
+              {cards.slice(0, 3).map((card, index) => (
+                <motion.div
+                  key={index}
+                  className="absolute w-full h-full rounded-2xl bg-card/50 backdrop-blur-sm shadow-2xl p-6 flex flex-col justify-end"
+                  style={{
+                    originX: 0.5,
+                    originY: 1
+                  }}
+                  animate={{
+                    y: index * 15,
+                    scale: 1 - index * 0.05,
+                    zIndex: 3 - index,
+                  }}
+                >
+                   <HellBackground
                       className="absolute top-0 left-0 -z-10 h-full w-full"
                       color={card.color || "#8B0000"}
                     />
-                     <div className="absolute inset-0 z-0 bg-black/50" />
-
-
-                    {card.badge && (
-                      <div className="absolute top-4 right-4 z-20">
-                        <div className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-white/20 backdrop-blur-sm text-white">
-                          <span className="text-sm font-medium">
-                            {card.badge}
-                          </span>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="relative z-10 p-5 sm:p-6 md:p-8 h-full flex items-center">
-                      {card.content ? (
-                        card.content
-                      ) : (
-                        <div className="max-w-lg">
-                          <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight mb-4">
-                            {card.title}
-                          </h3>
-                          {card.subtitle && (
-                            <p className="text-lg text-white/80">
-                              {card.subtitle}
-                            </p>
-                          )}
-                        </div>
-                      )}
+                    <div className="absolute inset-0 z-0 bg-black/50" />
+                    <div className="relative z-10">
+                      <h3 className="text-xl font-bold text-white">{card.title}</h3>
                     </div>
-                  </div>
-                );
-              })}
+                </motion.div>
+              ))}
+               <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
+                    <div className="text-center">
+                        <h2 className="text-2xl font-bold text-primary-foreground">بطاقات الدراسة</h2>
+                        <p className="text-muted-foreground">انقر للتوسيع</p>
+                    </div>
+                </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {isExpanded && (
+         <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { delay: 0.1 } }}
+            className="w-full h-full"
+         >
+            <section
+                ref={scrollableSectionRef}
+                className="relative h-full w-full lg:w-[100%] overflow-y-scroll 
+                scrollbar-thin scrollbar-thumb-gray-500 scrollbar-track-gray-300"
+            >
+                <div
+                ref={sectionRef}
+                className={`relative ${className}`}
+                style={{ height: `${sectionHeightMultiplier * 85}vh` }}
+                >
+                <div
+                    className={`sticky top-0 w-full h-screen flex items-center 
+                    justify-center overflow-hidden ${backgroundColor}`}
+                >
+                    <div className="container px-6 lg:px-8 mx-auto h-full flex flex-col justify-center">
+                    <div
+                        ref={cardsContainerRef}
+                        className="relative w-full max-w-5xl mx-auto flex-shrink-0"
+                        style={{ height: cardHeight }}
+                    >
+                        {cards.slice(0, 5).map((card, index) => {
+                        const cardTransform = getCardTransform(index);
+                        const backgroundImage =
+                            card.backgroundImage ||
+                            defaultBackgrounds[index % defaultBackgrounds.length];
+
+                        return (
+                            <div
+                            key={index}
+                            className={`absolute z-50 overflow-hidden shadow-xl 
+                                transition-all duration-300`}
+                            style={{
+                                ...cardStyle,
+                                top: 0,
+                                left: "50%",
+                                transform: `translateX(-50%) ${cardTransform.transform}`,
+                                width: "100%",
+                                maxWidth: "100%",
+                                opacity: cardTransform.opacity,
+                                zIndex: cardTransform.zIndex,
+                                pointerEvents:
+                                cardTransform.pointerEvents as React.CSSProperties["pointerEvents"],
+                            }}
+                            data-ai-hint={card['data-ai-hint']}
+                            >
+                            <HellBackground
+                                className="absolute top-0 left-0 -z-10 h-full w-full"
+                                color={card.color || "#8B0000"}
+                            />
+                            <div className="absolute inset-0 z-0 bg-black/50" />
+
+
+                            {card.badge && (
+                                <div className="absolute top-4 right-4 z-20">
+                                <div className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-white/20 backdrop-blur-sm text-white">
+                                    <span className="text-sm font-medium">
+                                    {card.badge}
+                                    </span>
+                                </div>
+                                </div>
+                            )}
+
+                            <div className="relative z-10 p-5 sm:p-6 md:p-8 h-full flex items-center">
+                                {card.content ? (
+                                card.content
+                                ) : (
+                                <div className="max-w-lg">
+                                    <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight mb-4">
+                                    {card.title}
+                                    </h3>
+                                    {card.subtitle && (
+                                    <p className="text-lg text-white/80">
+                                        {card.subtitle}
+                                    </p>
+                                    )}
+                                </div>
+                                )}
+                            </div>
+                            </div>
+                        );
+                        })}
+                    </div>
+                    </div>
+                </div>
+                </div>
+            </section>
+        </motion.div>
+      )}
+    </div>
   );
 };
 

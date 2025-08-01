@@ -2,8 +2,6 @@
 "use client";
 
 import ScrollStack, { ScrollStackCard } from "@/components/scroll-stack";
-import { useState } from "react";
-import { motion } from "framer-motion";
 
 const sampleCards: ScrollStackCard[] = [
     {
@@ -37,28 +35,13 @@ const sampleCards: ScrollStackCard[] = [
 
 
 export default function Home() {
-  const [showCards, setShowCards] = useState(false);
-
   return (
     <div className="h-[calc(100vh-theme(spacing.24))] flex flex-col">
-      <h1 className="text-3xl font-bold tracking-tight mb-4">لوحة القيادة</h1>
-      <div className="flex-1 flex items-center justify-center">
-        {showCards ? (
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-bold tracking-tight">لوحة القيادة</h1>
+      </div>
+      <div className="flex-1 flex items-center justify-center mt-4">
           <ScrollStack cards={sampleCards} backgroundColor="bg-transparent" />
-        ) : (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5 }}
-            className="w-full h-full max-w-5xl max-h-[500px] rounded-2xl bg-card/50 backdrop-blur-sm shadow-2xl flex items-center justify-center cursor-pointer"
-            onClick={() => setShowCards(true)}
-          >
-            <div className="text-center p-8">
-                <h2 className="text-2xl font-bold text-primary-foreground mb-2">ابدأ رحلتك التعليمية</h2>
-                <p className="text-muted-foreground">انقر هنا لعرض الدورات المتاحة</p>
-            </div>
-          </motion.div>
-        )}
       </div>
     </div>
   );
