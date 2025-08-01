@@ -91,7 +91,7 @@ export default function ScoresPage() {
                 </div>
             </CardHeader>
             <CardContent>
-                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                 <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                     <Card className="bg-transparent border-white/10">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                             <CardTitle className="text-sm font-medium">متوسط الدقة</CardTitle>
