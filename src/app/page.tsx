@@ -4,11 +4,11 @@
 import * as React from 'react';
 import { getCardData } from '@/ai/flows/card-flow';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Loader2, Volume2, ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import SlidingCards, { type CardContent } from '@/components/ui/sliding-cards';
+import { Badge } from '@/components/ui/badge';
 
 const aiTerms = [
     { term: "Algorithm", definition: "A step-by-step computational procedure.", example: "Decision trees for classification tasks.", "data-ai-hint": "abstract algorithm" },
@@ -129,57 +129,59 @@ const TermCard = ({
     };
 
     return (
-        <Card className="h-full w-full bg-transparent border-0 flex flex-col justify-center text-white">
-            <CardContent className="p-8 h-full flex flex-col justify-center">
-                <h3 className="text-4xl font-bold mb-6">
-                    <Popover>
-                        <PopoverTrigger asChild>
-                            <span 
-                                className="cursor-pointer hover:text-primary transition-colors flex items-center gap-4"
-                                onClick={() => {
-                                    onTermClick();
-                                    cardData?.termAudioUri && playAudio(cardData.termAudioUri);
-                                }}
-                             >
-                                 {isLoading && !cardData?.termAudioUri ? 
-                                    <Loader2 className="h-6 w-6 animate-spin" /> : 
-                                    <Volume2 className="h-6 w-6" />
-                                 }
-                                {item.term}
-                            </span>
-                        </PopoverTrigger>
-                        <PopoverContent onOpenAutoFocus={(e) => e.preventDefault()} className="w-auto bg-card text-card-foreground">
-                             {isLoading || !cardData ? <Loader2 className="h-5 w-5 animate-spin" /> : <p className="text-lg">{cardData.termTranslation}</p>}
-                        </PopoverContent>
-                    </Popover>
-                </h3>
+        <div className="h-full w-full bg-transparent text-white flex flex-col justify-center p-8">
+            <h3 className="text-4xl font-bold mb-6 flex items-center gap-4">
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                        onTermClick();
+                        cardData?.termAudioUri && playAudio(cardData.termAudioUri);
+                    }}
+                    disabled={isLoading}
+                    className="flex-shrink-0"
+                >
+                    {isLoading && !cardData?.termAudioUri ? 
+                        <Loader2 className="h-6 w-6 animate-spin" /> : 
+                        <Volume2 className="h-6 w-6" />
+                    }
+                    <span className="sr-only">Speak Term</span>
+                </Button>
+                {item.term}
+            </h3>
 
-                <div className="flex items-start gap-4 mb-6">
-                    <p className="flex-grow text-lg text-white/80">{item.definition}</p>
-                     <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => {
-                            onDefinitionSpeak();
-                            cardData?.definitionAudioUri && playAudio(cardData.definitionAudioUri);
-                        }}
-                        disabled={isLoading}
-                        className="flex-shrink-0"
-                    >
-                        {isLoading && !cardData?.definitionAudioUri ?
-                            <Loader2 className="h-6 w-6 animate-spin" /> :
-                            <Volume2 className="h-6 w-6" />
-                        }
-                        <span className="sr-only">Speak Definition in Arabic</span>
-                    </Button>
-                </div>
-                
-                <div>
-                    <h4 className="font-semibold text-white mb-2 text-lg">Example:</h4>
-                    <p className="text-white/80 italic text-base">"{item.example}"</p>
-                </div>
-            </CardContent>
-        </Card>
+            <div className="flex items-start gap-4 mb-6">
+                <p className="flex-grow text-lg text-white/80">{item.definition}</p>
+                 <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                        onDefinitionSpeak();
+                        cardData?.definitionAudioUri && playAudio(cardData.definitionAudioUri);
+                    }}
+                    disabled={isLoading}
+                    className="flex-shrink-0"
+                >
+                    {isLoading && !cardData?.definitionAudioUri ?
+                        <Loader2 className="h-6 w-6 animate-spin" /> :
+                        <Volume2 className="h-6 w-6" />
+                    }
+                    <span className="sr-only">Speak Definition in Arabic</span>
+                </Button>
+            </div>
+            
+            <div>
+                <h4 className="font-semibold text-white mb-2 text-lg">Example:</h4>
+                <p className="text-white/80 italic text-base">"{item.example}"</p>
+            </div>
+            
+            {cardData?.termTranslation && (
+                 <div className="mt-6">
+                    <Badge variant="secondary">Arabic Translation</Badge>
+                    <p className="text-2xl mt-2">{cardData.termTranslation}</p>
+                 </div>
+            )}
+        </div>
     );
 };
 
@@ -206,7 +208,7 @@ export default function Home() {
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: "Failed to load card data. Please check your API key and quota.",
+                description: "Failed to load card data. Please try again.",
             });
         } finally {
             setIsLoading(false);
@@ -238,6 +240,12 @@ export default function Home() {
 
     const currentItem = activeIndex !== null ? aiTerms[activeIndex] : null;
 
+    const slidingCardsContent: CardContent[] = React.useMemo(() => 
+        aiTerms.map(item => ({
+            id: item.term,
+            title: item.term,
+        })), []);
+
     return (
         <div className="h-full w-full flex flex-col">
             <div className="text-center pt-8 pb-4">
@@ -245,18 +253,8 @@ export default function Home() {
                  <p className="text-xl text-muted-foreground">استكشف المصطلحات والمفاهيم التفاعلية باستخدام البطاقات التعليمية.</p>
             </div>
             
-            <div className="flex-1 w-full p-4 md:p-8">
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-                    {aiTerms.map((item, index) => (
-                        <Card 
-                            key={item.term}
-                            onClick={() => handleCardClick(index)}
-                            className="bg-card/50 backdrop-blur-sm p-4 flex items-center justify-center text-center cursor-pointer hover:bg-primary/20 transition-all aspect-video"
-                        >
-                            <h2 className="text-lg font-semibold text-white">{item.term}</h2>
-                        </Card>
-                    ))}
-                </div>
+            <div className="flex-1 w-full p-4 md:p-8 grid place-content-center">
+                 <SlidingCards cards={slidingCardsContent} onCardClick={handleCardClick} />
             </div>
 
             <Dialog open={activeIndex !== null} onOpenChange={(isOpen) => !isOpen && handleCloseModal()}>
@@ -292,5 +290,3 @@ export default function Home() {
         </div>
     );
 }
-
-    
