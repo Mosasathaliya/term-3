@@ -7,9 +7,9 @@ import { LayoutDashboard, Bot, Trophy, User, BookOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
-  { href: '/', label: 'Learn', icon: BookOpen },
-  { href: '/ai', label: 'AI', icon: Bot },
-  { href: '/scores', label: 'Scores', icon: Trophy },
+  { href: '/', label: 'تعلم', icon: BookOpen },
+  { href: '/ai', label: 'الذكاء الاصطناعي', icon: Bot },
+  { href: '/scores', label: 'النتائج', icon: Trophy },
 ];
 
 export function BottomNavigation() {

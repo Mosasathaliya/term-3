@@ -21,16 +21,16 @@ export default function ProfilePage() {
     // The key should be manually placed in the .env file.
     if (apiKey) {
       toast({
-        title: "API Key Provided",
-        description: "I will now update the .env file with your new API key.",
+        title: "تم توفير مفتاح API",
+        description: "سأقوم الآن بتحديث ملف .env بمفتاح API الجديد الخاص بك.",
       });
       // In a real scenario, you would never log the key.
       console.log("New API Key to be set in .env:", apiKey);
     } else {
       toast({
         variant: "destructive",
-        title: "Error",
-        description: "Please enter an API key.",
+        title: "خطأ",
+        description: "الرجاء إدخال مفتاح API.",
       });
     }
   };
@@ -38,29 +38,29 @@ export default function ProfilePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Profile & Settings</h1>
-        <p className="text-muted-foreground">Manage your account and preferences.</p>
+        <h1 className="text-3xl font-bold tracking-tight">الملف الشخصي والإعدادات</h1>
+        <p className="text-muted-foreground">إدارة حسابك وتفضيلاتك.</p>
       </div>
       <Separator />
 
       <Card>
         <CardHeader>
-          <CardTitle>API Key Configuration</CardTitle>
-          <CardDescription>Enter your Google AI Gemini API key here. The key will be stored securely in your project's .env file.</CardDescription>
+          <CardTitle>إعدادات مفتاح API</CardTitle>
+          <CardDescription>أدخل مفتاح Google AI Gemini API الخاص بك هنا. سيتم تخزين المفتاح بشكل آمن في ملف .env الخاص بمشروعك.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="api-key">Gemini API Key</Label>
-              <Input id="api-key" type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="Enter your API key" />
+              <Label htmlFor="api-key">مفتاح Gemini API</Label>
+              <Input id="api-key" type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="أدخل مفتاح API الخاص بك" />
             </div>
-          <Button onClick={handleSaveApiKey}>Provide API Key</Button>
+          <Button onClick={handleSaveApiKey}>توفير مفتاح API</Button>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>Profile Information</CardTitle>
-          <CardDescription>Update your personal details here.</CardDescription>
+          <CardTitle>معلومات الملف الشخصي</CardTitle>
+          <CardDescription>قم بتحديث بياناتك الشخصية هنا.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center space-x-4 rtl:space-x-reverse">
@@ -68,46 +68,46 @@ export default function ProfilePage() {
               <AvatarImage src="https://placehold.co/100x100.png" data-ai-hint="man portrait"/>
               <AvatarFallback>U</AvatarFallback>
             </Avatar>
-            <Button>Change Photo</Button>
+            <Button>تغيير الصورة</Button>
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="name">Full Name</Label>
-              <Input id="name" defaultValue="Current User" />
+              <Label htmlFor="name">الاسم الكامل</Label>
+              <Input id="name" defaultValue="المستخدم الحالي" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
+              <Label htmlFor="email">عنوان البريد الإلكتروني</Label>
               <Input id="email" type="email" defaultValue="user@example.com" disabled />
             </div>
           </div>
-          <Button>Save Changes</Button>
+          <Button>حفظ التغييرات</Button>
         </CardContent>
       </Card>
       
       <Card>
         <CardHeader>
-          <CardTitle>Notification Settings</CardTitle>
-          <CardDescription>Control how you receive notifications.</CardDescription>
+          <CardTitle>إعدادات الإشعارات</CardTitle>
+          <CardDescription>تحكم في كيفية تلقيك للإشعارات.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
             <div className="flex items-center justify-between rounded-lg border p-4">
                 <div>
-                    <h3 className="font-medium">Project Updates</h3>
-                    <p className="text-sm text-muted-foreground">Receive emails about updates on your projects.</p>
+                    <h3 className="font-medium">تحديثات المشروع</h3>
+                    <p className="text-sm text-muted-foreground">تلقي رسائل بريد إلكتروني حول التحديثات على مشاريعك.</p>
                 </div>
                 <Switch defaultChecked />
             </div>
             <div className="flex items-center justify-between rounded-lg border p-4">
                 <div>
-                    <h3 className="font-medium">Weekly Digest</h3>
-                    <p className="text-sm text-muted-foreground">Get a summary of your activity once a week.</p>
+                    <h3 className="font-medium">الملخص الأسبوعي</h3>
+                    <p className="text-sm text-muted-foreground">احصل على ملخص لنشاطك مرة واحدة في الأسبوع.</p>
                 </div>
                 <Switch />
             </div>
              <div className="flex items-center justify-between rounded-lg border p-4">
                 <div>
-                    <h3 className="font-medium">Marketing Emails</h3>
-                    <p className="text-sm text-muted-foreground">Receive news, offers, and tips from Crimson Canvas.</p>
+                    <h3 className="font-medium">رسائل البريد الإلكتروني التسويقية</h3>
+                    <p className="text-sm text-muted-foreground">تلقي الأخبار والعروض والنصائح من Crimson Canvas.</p>
                 </div>
                 <Switch />
             </div>
