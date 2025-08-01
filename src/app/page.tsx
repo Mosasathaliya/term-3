@@ -193,11 +193,12 @@ export default function Home() {
     const [cardDataCache, setCardDataCache] = React.useState<Record<string, CardData>>({});
     const [isLoading, setIsLoading] = React.useState(false);
 
+    // Limit the number of cards to avoid performance issues
     const displayedCards = React.useMemo(() => aiTerms.slice(0, CARDS_TO_SHOW), []);
 
     const fetchCardData = React.useCallback(async (index: number) => {
         const term = displayedCards[index];
-        if (!term || cardDataCache[term.term]) return;
+        if (!term || cardDataCache[term.term]) return; // Don't fetch if already in cache
 
         setIsLoading(true);
         try {
@@ -218,8 +219,14 @@ export default function Home() {
         }
     }, [cardDataCache, toast, displayedCards]);
 
+    // Pre-fetch data for the first card on mount
+    React.useEffect(() => {
+        fetchCardData(0);
+    }, [fetchCardData]);
+
     const handleCardClick = (index: number) => {
         setActiveIndex(index);
+        // Fetch data only if it's not already cached
         fetchCardData(index);
     };
 
@@ -236,6 +243,7 @@ export default function Home() {
                          const isActive = index === activeIndex;
                          const isBehind = index < activeIndex;
 
+                         // Don't render cards that have already been swiped away
                          if (isBehind) return null;
 
                          return (
@@ -266,18 +274,20 @@ export default function Home() {
                                     stiffness: 300,
                                     damping: 30,
                                 }}
+                                // Make the card clickable to bring it to front
                                 onClick={() => handleCardClick(index)}
                             >
                                 <TermCard 
                                     item={item}
                                     cardData={cardDataCache[item.term]}
                                     isLoading={isLoading && activeIndex === index}
+                                    // Pass fetch functions to be called on specific interactions
                                     onTermClick={() => fetchCardData(index)}
                                     onDefinitionSpeak={() => fetchCardData(index)}
                                 />
                             </motion.div>
                          )
-                    }).reverse()
+                    }).reverse() // Reverse to stack cards correctly
                     
                     }
                 </AnimatePresence>
@@ -301,5 +311,3 @@ export default function Home() {
         </div>
     );
 }
-
-    
