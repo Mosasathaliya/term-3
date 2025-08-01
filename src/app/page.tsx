@@ -108,13 +108,13 @@ const TermCard = ({ item }: { item: typeof aiTerms[0] }) => {
     const [loadingStates, setLoadingStates] = React.useState({
         term: false,
         definition: false,
-        translation: false,
+        termTranslation: false,
     });
-    const [translation, setTranslation] = React.useState<string | null>(null);
+    const [termTranslation, setTermTranslation] = React.useState<string | null>(null);
 
     React.useEffect(() => {
         // Reset translation when card item changes
-        setTranslation(null);
+        setTermTranslation(null);
     }, [item]);
 
     const playAudio = (audio: HTMLAudioElement) => {
@@ -140,7 +140,12 @@ const TermCard = ({ item }: { item: typeof aiTerms[0] }) => {
         setLoadingStates(prev => ({ ...prev, [type]: true }));
 
         try {
-            const result = await generateSpeech({ text, voice });
+            let textToSpeak = text;
+            if (voice === 'arabic-female') {
+                const translationResult = await translateToArabic({ text });
+                textToSpeak = translationResult.translation;
+            }
+            const result = await generateSpeech({ text: textToSpeak, voice });
             const audio = new Audio(result.audioDataUri);
             playAudio(audio);
         } catch (error) {
@@ -155,33 +160,34 @@ const TermCard = ({ item }: { item: typeof aiTerms[0] }) => {
         }
     };
     
-    const handleTranslate = async () => {
-        if(translation) return;
-        setLoadingStates(prev => ({...prev, translation: true}));
+    const handleTranslateTerm = async () => {
+        if (termTranslation) return;
+        setLoadingStates(prev => ({...prev, termTranslation: true}));
         try {
             const result = await translateToArabic({ text: item.term });
-            setTranslation(result.translation);
+            setTermTranslation(result.translation);
         } catch (error) {
             console.error("Translation failed:", error);
             toast({ variant: "destructive", title: "Error", description: "Failed to translate word." });
         } finally {
-            setLoadingStates(prev => ({...prev, translation: false}));
+            setLoadingStates(prev => ({...prev, termTranslation: false}));
         }
+    };
+    
+    const handleTermClick = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        handleSpeak(item.term, 'english-male', 'term');
     };
 
     return (
         <Card className="h-full w-full bg-card/50 backdrop-blur-sm border-0 flex flex-col justify-center text-white">
             <CardContent className="p-8 h-full flex flex-col justify-center">
                 <h3 className="text-4xl font-bold mb-6">
-                    <Popover onOpenChange={(open) => open && handleTranslate()}>
+                    <Popover onOpenChange={(open) => open && handleTranslateTerm()}>
                         <PopoverTrigger asChild>
-                             <span 
+                            <span 
                                 className="cursor-pointer hover:text-primary transition-colors flex items-center gap-4"
-                                 onClick={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    handleSpeak(item.term, 'english-male', 'term');
-                                }}
+                                onClick={handleTermClick}
                              >
                                  {loadingStates.term ? 
                                     <Loader2 className="h-6 w-6 animate-spin" /> : 
@@ -191,7 +197,7 @@ const TermCard = ({ item }: { item: typeof aiTerms[0] }) => {
                             </span>
                         </PopoverTrigger>
                         <PopoverContent className="w-auto bg-card text-card-foreground">
-                            {loadingStates.translation ? <Loader2 className="h-5 w-5 animate-spin" /> : <p className="text-lg">{translation}</p>}
+                            {loadingStates.termTranslation ? <Loader2 className="h-5 w-5 animate-spin" /> : <p className="text-lg">{termTranslation}</p>}
                         </PopoverContent>
                     </Popover>
                 </h3>
@@ -248,3 +254,5 @@ export default function Home() {
         </div>
     );
 }
+
+    
