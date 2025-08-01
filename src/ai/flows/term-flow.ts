@@ -64,7 +64,7 @@ const termDataFlow = ai.defineFlow(
     outputSchema: TermDataOutputSchema,
   },
   async (input) => {
-    // 1. Get translation and audio in one consolidated step
+    // 1. Get translation
     const translationResult = await ai.generate({
         prompt: `
             You are an expert English to Arabic translator. Provide the Arabic translation for the given English term.
