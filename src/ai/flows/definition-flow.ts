@@ -66,51 +66,51 @@ const definitionDataFlow = ai.defineFlow(
   async (input) => {
     // 1. Get translation
     const translationResult = await ai.generate({
-        prompt: `
+      prompt: `
             You are an expert English to Arabic translator. Provide the Arabic translation for the given English definition.
             English Definition: ${input.englishDefinition}
         `,
-        output: {
-            schema: z.object({
-                definitionTranslation: z.string().describe("The Arabic translation of the definition."),
-            }),
-        }
+      output: {
+        schema: z.object({
+          definitionTranslation: z.string().describe("The Arabic translation of the definition."),
+        }),
+      }
     });
 
     const definitionTranslation = translationResult.output?.definitionTranslation;
     if (!definitionTranslation) {
-        throw new Error("Translation failed to return an output.");
+      throw new Error("Translation failed to return an output.");
     }
-    
+
     // 2. Generate audio for the Arabic definition
     const { media } = await ai.generate({
       model: 'googleai/gemini-2.5-flash-preview-tts',
       config: {
         responseModalities: ['AUDIO'],
         speechConfig: {
-            voiceConfig: {
-                prebuiltVoiceConfig: { voiceName: 'autonoe' } // Arabic
-            },
+          voiceConfig: {
+            prebuiltVoiceConfig: { voiceName: 'autonoe' } // Arabic
+          },
         },
       },
       prompt: definitionTranslation,
     });
-    
+
     if (!media) {
-        throw new Error('Audio generation for definition failed.');
+      throw new Error('Audio generation for definition failed.');
     }
 
     const definitionAudioBuffer = Buffer.from(
-        media.url.substring(media.url.indexOf(',') + 1),
-        'base64'
+      media.url.substring(media.url.indexOf(',') + 1),
+      'base64'
     );
 
     const definitionAudioUri = await toWav(definitionAudioBuffer);
 
     // 3. Return all data
     return {
-        definitionTranslation,
-        definitionAudioUri,
+      definitionTranslation,
+      definitionAudioUri,
     };
   }
 );

@@ -66,51 +66,51 @@ const termDataFlow = ai.defineFlow(
   async (input) => {
     // 1. Get translation
     const translationResult = await ai.generate({
-        prompt: `
+      prompt: `
             You are an expert English to Arabic translator. Provide the Arabic translation for the given English term.
             English Term: ${input.englishTerm}
         `,
-        output: {
-            schema: z.object({
-                termTranslation: z.string().describe("The Arabic translation of the term."),
-            }),
-        }
+      output: {
+        schema: z.object({
+          termTranslation: z.string().describe("The Arabic translation of the term."),
+        }),
+      }
     });
 
     const termTranslation = translationResult.output?.termTranslation;
     if (!termTranslation) {
-        throw new Error("Translation failed to return an output.");
+      throw new Error("Translation failed to return an output.");
     }
-    
+
     // 2. Generate audio for the English term
     const { media } = await ai.generate({
       model: 'googleai/gemini-2.5-flash-preview-tts',
       config: {
         responseModalities: ['AUDIO'],
         speechConfig: {
-            voiceConfig: {
-                prebuiltVoiceConfig: { voiceName: 'zephyr' } // English
-            },
+          voiceConfig: {
+            prebuiltVoiceConfig: { voiceName: 'zephyr' } // English
+          },
         },
       },
       prompt: input.englishTerm,
     });
-    
+
     if (!media) {
-        throw new Error('Audio generation for term failed.');
+      throw new Error('Audio generation for term failed.');
     }
 
     const termAudioBuffer = Buffer.from(
-        media.url.substring(media.url.indexOf(',') + 1),
-        'base64'
+      media.url.substring(media.url.indexOf(',') + 1),
+      'base64'
     );
 
     const termAudioUri = await toWav(termAudioBuffer);
 
     // 3. Return all data
     return {
-        termTranslation,
-        termAudioUri
+      termTranslation,
+      termAudioUri
     };
   }
 );
