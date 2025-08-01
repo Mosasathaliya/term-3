@@ -1,8 +1,9 @@
+
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import HellBackground from "./hell-background";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUp, ArrowDown, X, ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +23,7 @@ interface ScrollStackProps {
   cardHeight?: string;
   animationDuration?: string;
   className?: string;
+  onCardChange?: (index: number) => void;
 }
 
 const ScrollStack: React.FC<ScrollStackProps> = ({
@@ -30,10 +32,11 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
   cardHeight = "60vh",
   animationDuration = "0.5s",
   className = "",
+  onCardChange
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeCardIndex, setActiveCardIndex] = useState(0);
-  const cardCount = Math.min(cards.length, 5);
+  const cardCount = cards.length;
 
   const cardStyle = {
     height: cardHeight,
@@ -45,10 +48,18 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
 
   useEffect(() => {
     if (!isExpanded) {
-        // Reset to the first card when collapsing
-        setActiveCardIndex(0);
+      setActiveCardIndex(0);
+    } else {
+       // Trigger for the first card when expanded
+       onCardChange?.(0);
     }
-  }, [isExpanded]);
+  }, [isExpanded, onCardChange]);
+  
+  useEffect(() => {
+      if (isExpanded) {
+          onCardChange?.(activeCardIndex);
+      }
+  }, [activeCardIndex, isExpanded, onCardChange]);
 
   const handleNext = () => {
     setActiveCardIndex((prev) => Math.min(prev + 1, cardCount - 1));
@@ -63,7 +74,6 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
     const isPrevious = index < activeCardIndex;
 
     if (isPrevious) {
-        // Cards that have been "viewed" move up and out of the way
         return {
             transform: `translateY(-${(activeCardIndex - index) * 150}%) scale(0.8)`,
             opacity: 0,
@@ -73,10 +83,9 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
     }
 
     const displayIndex = index - activeCardIndex;
-
     const scale = 1 - displayIndex * 0.05;
     const translateY = `${displayIndex * 30}px`;
-    const opacity = displayIndex < 3 ? 1 : 0; // Only show next 2 cards
+    const opacity = displayIndex < 3 ? 1 : 0; 
 
     return {
       transform: `translateY(${translateY}) scale(${scale})`,
@@ -114,7 +123,7 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
                 >
                    <HellBackground
                       className="absolute top-0 left-0 -z-10 h-full w-full"
-                      color={card.color || "#8B0000"}
+                      color={card.color || "#a04000"}
                     />
                     <div className="absolute inset-0 z-0 bg-black/50" />
                     <div className="relative z-10">
@@ -159,7 +168,7 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
                     )}
                     style={{ height: cardHeight }}
                 >
-                    {cards.slice(0, cardCount).map((card, index) => {
+                    {cards.map((card, index) => {
                         const cardTransform = getCardTransform(index);
                         return (
                             <motion.div
@@ -185,7 +194,7 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
                             >
                                 <HellBackground
                                     className="absolute top-0 left-0 -z-10 h-full w-full"
-                                    color={card.color || "#8B0000"}
+                                    color={card.color || "#a04000"}
                                 />
                                 <div className="absolute inset-0 z-0 bg-black/50" />
 
