@@ -66,8 +66,8 @@ const generateSpeechFlow = ai.defineFlow(
   async (input) => {
     const voiceConfig =
       input.voice === 'english-male'
-        ? { prebuiltVoiceConfig: { voiceName: 'en-US-Standard-C' } } // A standard male English voice
-        : { prebuiltVoiceConfig: { voiceName: 'ar-XA-Standard-A' } }; // A standard female Arabic voice
+        ? { prebuiltVoiceConfig: { voiceName: 'zephyr' } } // A standard male English voice
+        : { prebuiltVoiceConfig: { voiceName: 'autonoe' } }; // A standard female Arabic voice
 
     const { media } = await ai.generate({
       model: 'googleai/gemini-2.5-flash-preview-tts',
