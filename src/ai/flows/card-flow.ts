@@ -59,31 +59,6 @@ async function toWav(
   });
 }
 
-// Reusable speech generation function
-const generateSpeech = async (text: string, voiceName: 'zephyr' | 'autonoe'): Promise<string> => {
-    const { media } = await ai.generate({
-        model: 'googleai/gemini-2.5-flash-preview-tts',
-        config: {
-            responseModalities: ['AUDIO'],
-            speechConfig: {
-                voiceConfig: { prebuiltVoiceConfig: { voiceName } },
-            },
-        },
-        prompt: text,
-    });
-
-    if (!media) {
-        throw new Error('Audio generation failed.');
-    }
-
-    const audioBuffer = Buffer.from(
-        media.url.substring(media.url.indexOf(',') + 1),
-        'base64'
-    );
-
-    return toWav(audioBuffer);
-};
-
 // Define the consolidated Genkit Flow
 const cardDataFlow = ai.defineFlow(
   {
@@ -92,7 +67,7 @@ const cardDataFlow = ai.defineFlow(
     outputSchema: CardDataOutputSchema,
   },
   async (input) => {
-    // 1. Get translations using a single, powerful prompt
+    // 1. Get translations first
     const translationPrompt = ai.definePrompt({
         name: 'translationPrompt',
         input: { schema: CardDataInputSchema },
@@ -113,11 +88,64 @@ const cardDataFlow = ai.defineFlow(
     }
     const { termTranslation, definitionTranslation } = translationResult.output;
     
-    // 2. Generate both audio files in parallel to be efficient
+    // 2. Generate both audio files in a single multi-speaker call
+    const multiSpeakerPrompt = `
+      Speaker1: ${input.englishTerm}
+      Speaker2: ${definitionTranslation}
+    `;
+
+    const { media, text } = await ai.generate({
+      model: 'googleai/gemini-2.5-flash-preview-tts',
+      config: {
+        responseModalities: ['AUDIO'],
+        speechConfig: {
+            multiSpeakerVoiceConfig: {
+                speakerVoiceConfigs: [
+                    {
+                        speaker: 'Speaker1',
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: 'zephyr' } // English
+                        },
+                    },
+                    {
+                        speaker: 'Speaker2',
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: 'autonoe' } // Arabic
+                        },
+                    },
+                ]
+            }
+        },
+      },
+      prompt: multiSpeakerPrompt,
+    });
+    
+    if (!media || !media.parts) {
+        throw new Error('Multi-speaker audio generation failed.');
+    }
+
+    // Two audio parts should be returned, one for each speaker
+    if (media.parts.length < 2) {
+      throw new Error('Expected two audio parts for multi-speaker output.');
+    }
+
+    const termAudioPart = media.parts[0];
+    const definitionAudioPart = media.parts[1];
+
+    const termAudioBuffer = Buffer.from(
+        termAudioPart.url.substring(termAudioPart.url.indexOf(',') + 1),
+        'base64'
+    );
+    const definitionAudioBuffer = Buffer.from(
+        definitionAudioPart.url.substring(definitionAudioPart.url.indexOf(',') + 1),
+        'base64'
+    );
+
     const [termAudioUri, definitionAudioUri] = await Promise.all([
-        generateSpeech(input.englishTerm, 'zephyr'), // English male voice for the term
-        generateSpeech(definitionTranslation, 'autonoe')  // Arabic female voice for the definition
+        toWav(termAudioBuffer),
+        toWav(definitionAudioBuffer)
     ]);
+
 
     // 3. Return all data in one object
     return {
