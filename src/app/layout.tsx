@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { BottomNavigation } from '@/components/bottom-navigation';
 import { Toaster } from "@/components/ui/toaster";
-import HellBackground from '@/components/hell-background';
+import VantaBackground from '@/components/vanta-background';
 
 export const metadata: Metadata = {
   title: 'Crimson Canvas',
@@ -22,7 +22,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased min-h-screen bg-background">
-        <HellBackground color="#8B0000" className="fixed top-0 left-0 w-screen h-screen -z-10" />
+        <VantaBackground />
         <div className="relative flex min-h-screen flex-col">
           <main className="flex-1 container py-8 pb-24 md:pb-8">
             {children}

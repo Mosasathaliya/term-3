@@ -1,7 +1,6 @@
 
 "use client";
 import React, { useEffect, useRef, useState } from "react";
-import HellBackground from "./hell-background";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { Button } from "./ui/button";
@@ -121,11 +120,7 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
                     zIndex: 3 - index,
                   }}
                 >
-                   <HellBackground
-                      className="absolute top-0 left-0 -z-10 h-full w-full"
-                      color={card.color || "#a04000"}
-                    />
-                    <div className="absolute inset-0 z-0 bg-black/50" />
+                    <div className="absolute inset-0 z-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent" />
                     <div className="relative z-10">
                       <h3 className="text-xl font-bold text-white">{card.title}</h3>
                     </div>
@@ -173,7 +168,7 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
                         return (
                             <motion.div
                                 key={index}
-                                className="absolute z-50 overflow-hidden shadow-xl"
+                                className="absolute z-50 overflow-hidden shadow-xl bg-card/50"
                                 style={{
                                     ...cardStyle,
                                     top: 0,
@@ -192,11 +187,7 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
                                 }}
                                 data-ai-hint={card['data-ai-hint']}
                             >
-                                <HellBackground
-                                    className="absolute top-0 left-0 -z-10 h-full w-full"
-                                    color={card.color || "#a04000"}
-                                />
-                                <div className="absolute inset-0 z-0 bg-black/50" />
+                                <div className="absolute inset-0 z-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent" />
 
                                 {card.badge && (
                                     <div className="absolute top-4 right-4 z-20">
