@@ -6,10 +6,11 @@ import { getTermData, type TermDataOutput } from '@/ai/flows/term-flow';
 import { getDefinitionData, type DefinitionDataOutput } from '@/ai/flows/definition-flow';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
-import { Loader2, Volume2, ArrowLeft, ArrowRight, X } from 'lucide-react';
+import { Loader2, ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import SlidingCards, { type CardContent } from '@/components/ui/sliding-cards';
 import { Badge } from '@/components/ui/badge';
+import { useEffect } from 'react';
 
 const aiTerms = [
     { term: "Algorithm", definition: "A step-by-step computational procedure.", example: "Decision trees for classification tasks.", "data-ai-hint": "abstract algorithm" },
@@ -105,58 +106,33 @@ type CardData = Partial<TermDataOutput & DefinitionDataOutput>;
 const TermCard = ({ 
     item, 
     cardData,
-    isLoadingTerm,
-    isLoadingDefinition,
-    onTermSpeak,
-    onDefinitionSpeak,
+    isLoading,
  }: { 
     item: typeof aiTerms[0],
     cardData: CardData | null,
-    isLoadingTerm: boolean,
-    isLoadingDefinition: boolean,
-    onTermSpeak: () => void,
-    onDefinitionSpeak: () => void,
+    isLoading: boolean,
 }) => {
     return (
         <div className="h-full w-full bg-transparent text-white flex flex-col justify-center p-8">
             <h3 className="text-4xl font-bold mb-6 flex items-center gap-4">
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={onTermSpeak}
-                    disabled={isLoadingTerm}
-                    className="flex-shrink-0"
-                >
-                    {isLoadingTerm ? 
-                        <Loader2 className="h-6 w-6 animate-spin" /> : 
-                        <Volume2 className="h-6 w-6" />
-                    }
-                    <span className="sr-only">Speak Term</span>
-                </Button>
                 {item.term}
             </h3>
 
             <div className="flex items-start gap-4 mb-6">
                 <p className="flex-grow text-lg text-white/80">{item.definition}</p>
-                 <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={onDefinitionSpeak}
-                    disabled={isLoadingDefinition}
-                    className="flex-shrink-0"
-                >
-                    {isLoadingDefinition ?
-                        <Loader2 className="h-6 w-6 animate-spin" /> :
-                        <Volume2 className="h-6 w-6" />
-                    }
-                    <span className="sr-only">Speak Definition in Arabic</span>
-                </Button>
             </div>
             
             <div>
                 <h4 className="font-semibold text-white mb-2 text-lg">Example:</h4>
                 <p className="text-white/80 italic text-base">"{item.example}"</p>
             </div>
+            
+            {isLoading && (
+                <div className="mt-6 flex items-center gap-2">
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <p>Loading translation...</p>
+                </div>
+            )}
             
             {cardData?.termTranslation && (
                  <div className="mt-6">
@@ -174,72 +150,46 @@ export default function Home() {
     const { toast } = useToast();
     const [activeIndex, setActiveIndex] = React.useState<number | null>(null);
     const [cardDataCache, setCardDataCache] = React.useState<Record<string, CardData>>({});
-    const [loadingState, setLoadingState] = React.useState({ term: false, definition: false });
-    const audioRef = React.useRef<HTMLAudioElement>(null);
+    const [isLoading, setIsLoading] = React.useState(false);
 
-    const playAudio = (src: string) => {
-        if (audioRef.current && src) {
-            audioRef.current.src = src;
-            audioRef.current.play();
+    useEffect(() => {
+        if (activeIndex === null) return;
+        const termItem = aiTerms[activeIndex];
+        const cachedData = cardDataCache[termItem.term];
+
+        if (!cachedData?.termTranslation || !cachedData?.definitionTranslation) {
+             const fetchTranslations = async () => {
+                setIsLoading(true);
+                try {
+                    const [termResult, definitionResult] = await Promise.all([
+                        getTermData({ englishTerm: termItem.term }),
+                        getDefinitionData({ englishDefinition: termItem.definition })
+                    ]);
+                    
+                    const updatedCache = { 
+                        ...(cachedData || {}), 
+                        ...termResult,
+                        ...definitionResult
+                    };
+                    setCardDataCache(prev => ({...prev, [termItem.term]: updatedCache }));
+
+                } catch (error) {
+                    console.error("Failed to get translations:", error);
+                    toast({
+                        variant: "destructive",
+                        title: "Error",
+                        description: "Failed to load translations. Please try again.",
+                    });
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+            fetchTranslations();
         }
-    };
+    }, [activeIndex, cardDataCache, toast]);
     
     const handleCardClick = (index: number) => {
         setActiveIndex(index);
-    };
-
-    const handleTermSpeak = async () => {
-        if (activeIndex === null) return;
-        const termItem = aiTerms[activeIndex];
-        const cachedData = cardDataCache[termItem.term];
-
-        if (cachedData?.termAudioUri) {
-            playAudio(cachedData.termAudioUri);
-        } else {
-            setLoadingState(prev => ({ ...prev, term: true }));
-            try {
-                const result = await getTermData({ englishTerm: termItem.term });
-                const updatedCache = { ...(cachedData || {}), ...result };
-                setCardDataCache(prev => ({...prev, [termItem.term]: updatedCache }));
-                playAudio(result.termAudioUri);
-            } catch (error) {
-                console.error("Failed to get term data:", error);
-                toast({
-                    variant: "destructive",
-                    title: "Error",
-                    description: "Failed to load term audio. Please try again.",
-                });
-            } finally {
-                setLoadingState(prev => ({ ...prev, term: false }));
-            }
-        }
-    };
-
-    const handleDefinitionSpeak = async () => {
-        if (activeIndex === null) return;
-        const termItem = aiTerms[activeIndex];
-        const cachedData = cardDataCache[termItem.term];
-
-        if (cachedData?.definitionAudioUri) {
-            playAudio(cachedData.definitionAudioUri);
-        } else {
-            setLoadingState(prev => ({ ...prev, definition: true }));
-            try {
-                const result = await getDefinitionData({ englishDefinition: termItem.definition });
-                const updatedCache = { ...(cachedData || {}), ...result };
-                setCardDataCache(prev => ({...prev, [termItem.term]: updatedCache }));
-                playAudio(result.definitionAudioUri);
-            } catch (error) {
-                console.error("Failed to get definition data:", error);
-                toast({
-                    variant: "destructive",
-                    title: "Error",
-                    description: "Failed to load definition audio. Please try again.",
-                });
-            } finally {
-                setLoadingState(prev => ({ ...prev, definition: false }));
-            }
-        }
     };
 
     const handleCloseModal = () => {
@@ -268,7 +218,6 @@ export default function Home() {
 
     return (
         <div className="h-full w-full flex flex-col">
-            <audio ref={audioRef} />
             <div className="text-center pt-8 pb-4">
                  <h1 className="text-4xl font-bold tracking-tight mb-2">الطريقة الحديثة لتعلم اللغة الإنجليزية</h1>
                  <p className="text-xl text-muted-foreground">استكشف المصطلحات والمفاهيم التفاعلية باستخدام البطاقات التعليمية.</p>
@@ -289,10 +238,7 @@ export default function Home() {
                                 <TermCard 
                                     item={currentItem}
                                     cardData={cardDataCache[currentItem.term]}
-                                    isLoadingTerm={loadingState.term}
-                                    isLoadingDefinition={loadingState.definition}
-                                    onTermSpeak={handleTermSpeak}
-                                    onDefinitionSpeak={handleDefinitionSpeak}
+                                    isLoading={isLoading}
                                 />
                             </div>
 
