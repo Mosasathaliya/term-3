@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -89,13 +90,12 @@ const fragmentShaderSource = `
       return (0.3/CONTRAST)*COLOUR_1 + (1. - 0.3/CONTRAST)*(COLOUR_1*c1p + COLOUR_2*c2p + vec4(c3p*COLOUR_3.rgb, c3p*COLOUR_1.a)) + light;
   }
 
-  void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+  void main() {
+      vec4 fragColor;
+      vec2 fragCoord = gl_FragCoord.xy;
       vec2 uv = fragCoord/iResolution.xy;
       fragColor = effect(iResolution.xy, uv * iResolution.xy);
-  }
-
-  void main() {
-      mainImage(gl_FragColor, gl_FragCoord.xy);
+      gl_FragColor = fragColor;
   }
 `;
 
