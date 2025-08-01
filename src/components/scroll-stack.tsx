@@ -7,6 +7,7 @@ import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
 
 export interface ScrollStackCard {
+  id: string;
   title: string;
   subtitle?: string;
   badge?: string;
@@ -108,7 +109,7 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
             <div className="relative w-full h-[200px] max-w-5xl mx-auto">
               {cards.slice(0, 3).map((card, index) => (
                 <motion.div
-                  key={index}
+                  key={card.id}
                   className="absolute w-full h-full rounded-2xl bg-card/50 backdrop-blur-sm shadow-2xl p-6 flex flex-col justify-end"
                   style={{
                     originX: 0.5,
@@ -167,7 +168,7 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
                         const cardTransform = getCardTransform(index);
                         return (
                             <motion.div
-                                key={index}
+                                key={card.id}
                                 className="absolute z-50 overflow-hidden shadow-xl bg-card/50"
                                 style={{
                                     ...cardStyle,

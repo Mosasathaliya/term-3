@@ -4,6 +4,11 @@
 import * as React from 'react';
 import ScrollStack, { ScrollStackCard } from "@/components/scroll-stack";
 import { generateSpeech } from '@/ai/flows/tts-flow';
+import { translateToArabic } from '@/ai/flows/translate-flow';
+import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Loader2, Volume2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 const aiTerms = [
     { term: "Algorithm", definition: "A step-by-step computational procedure.", "data-ai-hint": "abstract algorithm" },
@@ -96,19 +101,114 @@ const aiTerms = [
 
 const colors = ["#0f4c5c", "#e36414", "#0077b6", "#fb8500", "#588157"];
 
+const CardContent = ({ term, definition }: { term: string, definition: string }) => {
+    const { toast } = useToast();
+    const [activeAudio, setActiveAudio] = React.useState<HTMLAudioElement | null>(null);
+    const [translation, setTranslation] = React.useState<string | null>(null);
+    const [loadingState, setLoadingState] = React.useState({
+        pronunciation: false,
+        translation: false,
+        arabicSpeech: false,
+    });
+
+    const playAudio = (audio: HTMLAudioElement) => {
+        if (activeAudio) {
+            activeAudio.pause();
+            activeAudio.currentTime = 0;
+        }
+        audio.play();
+        setActiveAudio(audio);
+    };
+
+    const handlePronounce = async () => {
+        setLoadingState(prev => ({...prev, pronunciation: true}));
+        try {
+            const result = await generateSpeech({ text: term, voice: 'english-male' });
+            playAudio(new Audio(result.audioDataUri));
+        } catch (error) {
+            console.error("Pronunciation failed:", error);
+            toast({ variant: "destructive", title: "Error", description: "Failed to pronounce word." });
+        } finally {
+            setLoadingState(prev => ({...prev, pronunciation: false}));
+        }
+    };
+    
+    const handleTranslate = async () => {
+        setLoadingState(prev => ({...prev, translation: true}));
+        try {
+            const result = await translateToArabic({ text: term });
+            setTranslation(result.translation);
+        } catch (error) {
+            console.error("Translation failed:", error);
+            toast({ variant: "destructive", title: "Error", description: "Failed to translate word." });
+        } finally {
+            setLoadingState(prev => ({...prev, translation: false}));
+        }
+    };
+    
+    const handleArabicSpeech = async () => {
+        setLoadingState(prev => ({...prev, arabicSpeech: true}));
+        try {
+            const result = await generateSpeech({ text: definition, voice: 'arabic-female' });
+            playAudio(new Audio(result.audioDataUri));
+        } catch (error) {
+            console.error("Arabic speech generation failed:", error);
+            toast({ variant: "destructive", title: "Error", description: "Failed to generate Arabic audio." });
+        } finally {
+            setLoadingState(prev => ({...prev, arabicSpeech: false}));
+        }
+    };
+
+
+    return (
+        <div className="max-w-lg">
+            <Popover onOpenChange={(open) => {
+                if(open && !translation) {
+                    handleTranslate();
+                }
+            }}>
+                <PopoverTrigger asChild>
+                    <h3 
+                        className="text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight mb-4 cursor-pointer hover:text-primary transition-colors"
+                        onClick={handlePronounce}
+                    >
+                         {loadingState.pronunciation ? <Loader2 className="inline-block mr-2 h-8 w-8 animate-spin" /> : null}
+                        {term}
+                    </h3>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto bg-card text-card-foreground">
+                    {loadingState.translation ? <Loader2 className="h-5 w-5 animate-spin" /> : <p className="text-lg">{translation}</p>}
+                </PopoverContent>
+            </Popover>
+
+            <div className="flex items-start gap-4">
+                 <p className="flex-grow text-lg text-white/80">{definition}</p>
+                 <Button variant="ghost" size="icon" onClick={handleArabicSpeech} disabled={loadingState.arabicSpeech}>
+                     {loadingState.arabicSpeech ? <Loader2 className="h-5 w-5 animate-spin" /> : <Volume2 className="h-5 w-5 text-white" />}
+                     <span className="sr-only">Speak in Arabic</span>
+                 </Button>
+            </div>
+        </div>
+    );
+};
+
+
 const generateCards = (): ScrollStackCard[] => {
     const generatedCards: ScrollStackCard[] = [];
     aiTerms.forEach((item, index) => {
         generatedCards.push({
+            id: `term-${index}`,
             title: item.term,
             subtitle: item.definition,
             badge: "AI Term",
             color: colors[index % colors.length],
             'data-ai-hint': item['data-ai-hint'],
+            content: <CardContent term={item.term} definition={item.definition} />
         });
 
         if ((index + 1) % 10 === 0) {
             generatedCards.push({
+                id: `test-${index}`,
                 title: "اختبار للتواصل",
                 subtitle: "اختبر معلوماتك وتواصل معنا.",
                 badge: "اختبار",
@@ -121,6 +221,7 @@ const generateCards = (): ScrollStackCard[] => {
 };
 
 export default function Home() {
+    const { toast } = useToast();
     const [cards] = React.useState(generateCards);
     const [activeAudio, setActiveAudio] = React.useState<HTMLAudioElement | null>(null);
     const spokenIndexes = React.useRef(new Set<number>());
@@ -139,9 +240,13 @@ export default function Home() {
             setActiveAudio(audio);
         } catch (error) {
             console.error("Speech generation failed:", error);
-            // Optionally, show a toast notification on failure
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Failed to generate audio.",
+            });
         }
-    }, [activeAudio]);
+    }, [activeAudio, toast]);
 
     const onCardChange = React.useCallback((index: number) => {
         if (spokenIndexes.current.has(index)) {
