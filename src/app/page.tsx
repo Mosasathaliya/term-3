@@ -2,12 +2,12 @@
 "use client";
 
 import * as React from 'react';
-import ScrollStack from "@/components/scroll-stack";
 import { generateSpeech } from '@/ai/flows/tts-flow';
 import { translateToArabic } from '@/ai/flows/translate-flow';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Loader2, Volume2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Loader2, Volume2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const aiTerms = [
@@ -110,6 +110,11 @@ const TermCard = ({ item }: { item: typeof aiTerms[0] }) => {
     });
     const [translation, setTranslation] = React.useState<string | null>(null);
 
+    React.useEffect(() => {
+        // Reset translation when card item changes
+        setTranslation(null);
+    }, [item]);
+
     const playAudio = (audio: HTMLAudioElement) => {
         if (activeAudio && activeAudio !== audio) {
             activeAudio.pause();
@@ -117,10 +122,18 @@ const TermCard = ({ item }: { item: typeof aiTerms[0] }) => {
         }
         audio.play();
         setActiveAudio(audio);
+         audio.onended = () => {
+            setActiveAudio(null);
+        };
     };
 
     const handleSpeak = async (text: string, voice: 'english-male' | 'arabic-female', type: 'term' | 'definition') => {
         if (loadingStates[type]) return;
+        if (activeAudio) {
+            activeAudio.pause();
+            activeAudio.currentTime = 0;
+            setActiveAudio(null);
+        }
 
         setLoadingStates(prev => ({ ...prev, [type]: true }));
 
@@ -156,77 +169,93 @@ const TermCard = ({ item }: { item: typeof aiTerms[0] }) => {
 
 
     return (
-        <div className="p-8 h-full flex flex-col justify-center text-white">
-            <h3 className="text-4xl font-bold mb-6">
-                <Popover onOpenChange={(open) => open && handleTranslate()}>
-                    <PopoverTrigger asChild>
-                         <span 
-                            className="cursor-pointer hover:text-primary transition-colors flex items-center gap-4"
-                             onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                handleSpeak(item.term, 'english-male', 'term');
-                            }}
-                         >
-                             {loadingStates.term ? 
-                                <Loader2 className="h-6 w-6 animate-spin" /> : 
-                                <Volume2 className="h-6 w-6" />
-                             }
-                            {item.term}
-                        </span>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto bg-card text-card-foreground">
-                        {loadingStates.translation ? <Loader2 className="h-5 w-5 animate-spin" /> : <p className="text-lg">{translation}</p>}
-                    </PopoverContent>
-                </Popover>
-            </h3>
+        <Card className="h-full w-full bg-card/50 backdrop-blur-sm border-0 flex flex-col justify-center text-white">
+            <CardContent className="p-8 h-full flex flex-col justify-center">
+                <h3 className="text-4xl font-bold mb-6">
+                    <Popover onOpenChange={(open) => open && handleTranslate()}>
+                        <PopoverTrigger asChild>
+                             <span 
+                                className="cursor-pointer hover:text-primary transition-colors flex items-center gap-4"
+                                 onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    handleSpeak(item.term, 'english-male', 'term');
+                                }}
+                             >
+                                 {loadingStates.term ? 
+                                    <Loader2 className="h-6 w-6 animate-spin" /> : 
+                                    <Volume2 className="h-6 w-6" />
+                                 }
+                                {item.term}
+                            </span>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto bg-card text-card-foreground">
+                            {loadingStates.translation ? <Loader2 className="h-5 w-5 animate-spin" /> : <p className="text-lg">{translation}</p>}
+                        </PopoverContent>
+                    </Popover>
+                </h3>
 
-            <div className="flex items-start gap-4 mb-6">
-                <p className="flex-grow text-lg text-white/80">{item.definition}</p>
-                 <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleSpeak(item.definition, 'arabic-female', 'definition')}
-                    disabled={loadingStates.definition}
-                    className="flex-shrink-0"
-                >
-                    {loadingStates.definition ?
-                        <Loader2 className="h-6 w-6 animate-spin" /> :
-                        <Volume2 className="h-6 w-6" />
-                    }
-                    <span className="sr-only">Speak Definition in Arabic</span>
-                </Button>
-            </div>
-            
-            <div>
-                <h4 className="font-semibold text-white mb-2 text-lg">Example:</h4>
-                <p className="text-white/80 italic text-base">"{item.example}"</p>
-            </div>
-
-        </div>
+                <div className="flex items-start gap-4 mb-6">
+                    <p className="flex-grow text-lg text-white/80">{item.definition}</p>
+                     <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleSpeak(item.definition, 'arabic-female', 'definition')}
+                        disabled={loadingStates.definition}
+                        className="flex-shrink-0"
+                    >
+                        {loadingStates.definition ?
+                            <Loader2 className="h-6 w-6 animate-spin" /> :
+                            <Volume2 className="h-6 w-6" />
+                        }
+                        <span className="sr-only">Speak Definition in Arabic</span>
+                    </Button>
+                </div>
+                
+                <div>
+                    <h4 className="font-semibold text-white mb-2 text-lg">Example:</h4>
+                    <p className="text-white/80 italic text-base">"{item.example}"</p>
+                </div>
+            </CardContent>
+        </Card>
     );
 };
 
 
 export default function Home() {
-    const cards = aiTerms.map((item, index) => ({
-        id: `card-${index}`,
-        title: item.term,
-        subtitle: item.definition,
-        content: <TermCard item={item} />,
-        'data-ai-hint': item['data-ai-hint'],
-    }));
+    const [currentIndex, setCurrentIndex] = React.useState(0);
 
+    const handleNext = () => {
+        setCurrentIndex((prev) => (prev + 1) % aiTerms.length);
+    }
+    
+    const handlePrev = () => {
+        setCurrentIndex((prev) => (prev - 1 + aiTerms.length) % aiTerms.length);
+    }
 
     return (
-        <div className="h-full w-full">
+        <div className="h-full w-full flex flex-col">
             <div className="text-center pt-8 pb-4">
                  <h1 className="text-4xl font-bold tracking-tight mb-2">الطريقة الحديثة لتعلم اللغة الإنجليزية</h1>
                  <p className="text-xl text-muted-foreground">استكشف المصطلحات والمفاهيم التفاعلية باستخدام البطاقات التعليمية.</p>
             </div>
-            <div className="h-[calc(100%-120px)]">
-                <ScrollStack cards={cards} />
+            <div className="flex-1 flex flex-col items-center justify-center py-8">
+                 <div className="w-full max-w-4xl h-[450px]">
+                    <TermCard item={aiTerms[currentIndex]} />
+                 </div>
+                 <div className="flex items-center justify-center gap-4 mt-4">
+                    <Button onClick={handlePrev} size="lg">
+                        <ArrowLeft className="h-6 w-6" />
+                        السابق
+                    </Button>
+                    <Button onClick={handleNext} size="lg">
+                        التالي
+                        <ArrowRight className="h-6 w-6" />
+                    </Button>
+                 </div>
             </div>
         </div>
     );
 }
+
+    
