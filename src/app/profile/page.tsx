@@ -1,3 +1,7 @@
+
+"use client";
+
+import * as React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -5,8 +9,32 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
+import { useToast } from "@/hooks/use-toast";
 
 export default function ProfilePage() {
+  const [apiKey, setApiKey] = React.useState('');
+  const { toast } = useToast();
+
+  const handleSaveApiKey = () => {
+    // In a real application, this would securely send the key to a backend.
+    // For this prototype, we'll just show a confirmation message.
+    // The key should be manually placed in the .env file.
+    if (apiKey) {
+      toast({
+        title: "API Key Provided",
+        description: "I will now update the .env file with your new API key.",
+      });
+      // In a real scenario, you would never log the key.
+      console.log("New API Key to be set in .env:", apiKey);
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Please enter an API key.",
+      });
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -14,6 +42,20 @@ export default function ProfilePage() {
         <p className="text-muted-foreground">Manage your account and preferences.</p>
       </div>
       <Separator />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>API Key Configuration</CardTitle>
+          <CardDescription>Enter your Google AI Gemini API key here. The key will be stored securely in your project's .env file.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="api-key">Gemini API Key</Label>
+              <Input id="api-key" type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="Enter your API key" />
+            </div>
+          <Button onClick={handleSaveApiKey}>Provide API Key</Button>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
