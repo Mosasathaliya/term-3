@@ -7,6 +7,8 @@ import { Volume2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { generateSpeech } from '@/ai/flows/tts-flow';
+import { translateToArabic } from '@/ai/flows/translate-flow';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 const aiTerms = [
     { term: "Algorithm", definition: "A step-by-step computational procedure.", example: "Decision trees for classification tasks." },
@@ -97,10 +99,15 @@ const aiTerms = [
     { term: "Zero-Shot Learning", definition: "Predicting unseen classes without training examples.", example: "Classifying new animal species from descriptions." }
 ];
 
-export default function LearnPage() {
+const TermItem = ({ item }: { item: typeof aiTerms[0] }) => {
     const { toast } = useToast();
     const [activeAudio, setActiveAudio] = React.useState<HTMLAudioElement | null>(null);
-    const [loadingStates, setLoadingStates] = React.useState<Record<string, boolean>>({});
+    const [loadingStates, setLoadingStates] = React.useState({
+        term: false,
+        definition: false,
+        translation: false,
+    });
+    const [translation, setTranslation] = React.useState<string | null>(null);
 
     const playAudio = (audio: HTMLAudioElement) => {
         if (activeAudio && activeAudio !== audio) {
@@ -111,10 +118,10 @@ export default function LearnPage() {
         setActiveAudio(audio);
     };
 
-    const handleSpeak = async (text: string, voice: 'english-male' | 'arabic-female', id: string) => {
-        if (loadingStates[id]) return;
+    const handleSpeak = async (text: string, voice: 'english-male' | 'arabic-female', type: 'term' | 'definition') => {
+        if (loadingStates[type]) return;
 
-        setLoadingStates(prev => ({ ...prev, [id]: true }));
+        setLoadingStates(prev => ({ ...prev, [type]: true }));
 
         try {
             const result = await generateSpeech({ text, voice });
@@ -128,10 +135,80 @@ export default function LearnPage() {
                 description: "Failed to generate audio. Please try again.",
             });
         } finally {
-            setLoadingStates(prev => ({ ...prev, [id]: false }));
+            setLoadingStates(prev => ({ ...prev, [type]: false }));
+        }
+    };
+    
+    const handleTranslate = async () => {
+        setLoadingStates(prev => ({...prev, translation: true}));
+        try {
+            const result = await translateToArabic({ text: item.term });
+            setTranslation(result.translation);
+        } catch (error) {
+            console.error("Translation failed:", error);
+            toast({ variant: "destructive", title: "Error", description: "Failed to translate word." });
+        } finally {
+            setLoadingStates(prev => ({...prev, translation: false}));
         }
     };
 
+
+    return (
+        <AccordionItem value={item.term}>
+            <AccordionTrigger className="text-lg font-semibold hover:no-underline">
+                 <Popover onOpenChange={(open) => {
+                    if(open && !translation) {
+                        handleTranslate();
+                    }
+                }}>
+                    <PopoverTrigger asChild>
+                         <span 
+                            className="cursor-pointer hover:text-primary transition-colors flex items-center gap-2"
+                            onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                handleSpeak(item.term, 'english-male', 'term');
+                            }}
+                         >
+                             {loadingStates.term ? 
+                                <Loader2 className="h-4 w-4 animate-spin" /> : 
+                                <Volume2 className="h-4 w-4" />
+                             }
+                            {item.term}
+                        </span>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto bg-card text-card-foreground">
+                        {loadingStates.translation ? <Loader2 className="h-5 w-5 animate-spin" /> : <p className="text-lg">{translation}</p>}
+                    </PopoverContent>
+                </Popover>
+
+            </AccordionTrigger>
+            <AccordionContent className="space-y-4 text-base px-2">
+                <div className="flex items-start gap-4">
+                    <p className="flex-grow text-muted-foreground">{item.definition}</p>
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleSpeak(item.definition, 'arabic-female', 'definition')}
+                        disabled={loadingStates.definition}
+                    >
+                        {loadingStates.definition ?
+                            <Loader2 className="h-5 w-5 animate-spin" /> :
+                            <Volume2 className="h-5 w-5" />
+                        }
+                        <span className="sr-only">Speak Definition in Arabic</span>
+                    </Button>
+                </div>
+                <div>
+                    <h4 className="font-semibold text-foreground mb-1">Example:</h4>
+                    <p className="text-muted-foreground italic">"{item.example}"</p>
+                </div>
+            </AccordionContent>
+        </AccordionItem>
+    );
+};
+
+export default function LearnPage() {
     return (
         <div className="space-y-6">
             <div>
@@ -140,49 +217,7 @@ export default function LearnPage() {
             </div>
             <Accordion type="single" collapsible className="w-full">
                 {aiTerms.map((item, index) => (
-                    <AccordionItem value={`item-${index}`} key={index}>
-                        <AccordionTrigger
-                            className="text-lg font-semibold hover:no-underline"
-                            onClick={(e) => {
-                                // Prevent accordion from toggling when clicking the term itself to play audio
-                                if ((e.target as HTMLElement).closest('.term-speaker')) {
-                                    e.preventDefault();
-                                }
-                            }}
-                        >
-                            <span
-                                className="cursor-pointer hover:text-primary term-speaker"
-                                onClick={() => handleSpeak(item.term, 'english-male', `${item.term}-${index}-term`)}
-                            >
-                                {loadingStates[`${item.term}-${index}-term`] ?
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin inline-block" /> :
-                                    <Volume2 className="mr-2 h-4 w-4 inline-block" />
-                                }
-                                {item.term}
-                            </span>
-                        </AccordionTrigger>
-                        <AccordionContent className="space-y-4 text-base px-2">
-                            <div className="flex items-start gap-4">
-                                <p className="flex-grow text-muted-foreground">{item.definition}</p>
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => handleSpeak(item.definition, 'arabic-female', `${item.term}-${index}-def`)}
-                                    disabled={loadingStates[`${item.term}-${index}-def`]}
-                                >
-                                    {loadingStates[`${item.term}-${index}-def`] ?
-                                        <Loader2 className="h-5 w-5 animate-spin" /> :
-                                        <Volume2 className="h-5 w-5" />
-                                    }
-                                    <span className="sr-only">Speak Definition in Arabic</span>
-                                </Button>
-                            </div>
-                            <div>
-                                <h4 className="font-semibold text-foreground mb-1">Example:</h4>
-                                <p className="text-muted-foreground italic">"{item.example}"</p>
-                            </div>
-                        </AccordionContent>
-                    </AccordionItem>
+                   <TermItem item={item} key={index} />
                 ))}
             </Accordion>
         </div>
