@@ -120,25 +120,14 @@ const TermCard = ({
     onTermSpeak: () => void,
     onDefinitionSpeak: () => void,
 }) => {
-    
-    const playAudio = (src: string) => {
-        if (src) {
-            const audio = new Audio(src);
-            audio.play();
-        }
-    };
-
     return (
         <div className="h-full w-full bg-transparent text-white flex flex-col justify-center p-8">
             <h3 className="text-4xl font-bold mb-6 flex items-center gap-4">
                 <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => {
-                        onTermSpeak();
-                        cardData?.termAudioUri && playAudio(cardData.termAudioUri);
-                    }}
-                    disabled={isLoading}
+                    onClick={onTermSpeak}
+                    disabled={isLoading && !cardData?.termAudioUri}
                     className="flex-shrink-0"
                 >
                     {isLoading && !cardData?.termAudioUri ? 
@@ -155,11 +144,8 @@ const TermCard = ({
                  <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => {
-                        onDefinitionSpeak();
-                        cardData?.definitionAudioUri && playAudio(cardData.definitionAudioUri);
-                    }}
-                    disabled={isLoading}
+                    onClick={onDefinitionSpeak}
+                    disabled={isLoading && !cardData?.definitionAudioUri}
                     className="flex-shrink-0"
                 >
                     {isLoading && !cardData?.definitionAudioUri ?
@@ -191,10 +177,18 @@ export default function Home() {
     const [activeIndex, setActiveIndex] = React.useState<number | null>(null);
     const [cardDataCache, setCardDataCache] = React.useState<Record<string, CardData>>({});
     const [isLoading, setIsLoading] = React.useState(false);
+    const audioRef = React.useRef<HTMLAudioElement>(null);
 
-    const fetchCardData = React.useCallback(async (index: number) => {
+    const playAudio = (src: string) => {
+        if (audioRef.current && src) {
+            audioRef.current.src = src;
+            audioRef.current.play();
+        }
+    };
+    
+    const fetchAndCacheCardData = React.useCallback(async (index: number) => {
         const term = aiTerms[index];
-        if (!term || cardDataCache[term.term]) return;
+        if (!term || cardDataCache[term.term]) return cardDataCache[term.term];
 
         setIsLoading(true);
         try {
@@ -203,6 +197,7 @@ export default function Home() {
                 englishDefinition: term.definition
             });
             setCardDataCache(prev => ({...prev, [term.term]: result}));
+            return result;
         } catch (error) {
             console.error("Failed to get card data:", error);
             toast({
@@ -210,6 +205,7 @@ export default function Home() {
                 title: "Error",
                 description: "Failed to load card data. Please try again.",
             });
+            return null;
         } finally {
             setIsLoading(false);
         }
@@ -217,8 +213,38 @@ export default function Home() {
     
     const handleCardClick = (index: number) => {
         setActiveIndex(index);
-        fetchCardData(index);
     };
+
+    const handleTermSpeak = async () => {
+        if (activeIndex === null) return;
+        const term = aiTerms[activeIndex];
+        const cachedData = cardDataCache[term.term];
+
+        if (cachedData) {
+            playAudio(cachedData.termAudioUri);
+        } else {
+            const newData = await fetchAndCacheCardData(activeIndex);
+            if (newData) {
+                playAudio(newData.termAudioUri);
+            }
+        }
+    };
+
+    const handleDefinitionSpeak = async () => {
+        if (activeIndex === null) return;
+        const term = aiTerms[activeIndex];
+        const cachedData = cardDataCache[term.term];
+
+        if (cachedData) {
+            playAudio(cachedData.definitionAudioUri);
+        } else {
+            const newData = await fetchAndCacheCardData(activeIndex);
+            if (newData) {
+                playAudio(newData.definitionAudioUri);
+            }
+        }
+    };
+
 
     const handleCloseModal = () => {
         setActiveIndex(null);
@@ -228,14 +254,12 @@ export default function Home() {
         if (activeIndex === null) return;
         const nextIndex = (activeIndex + 1) % aiTerms.length;
         setActiveIndex(nextIndex);
-        fetchCardData(nextIndex);
     };
 
     const handlePrevious = () => {
         if (activeIndex === null) return;
         const prevIndex = (activeIndex - 1 + aiTerms.length) % aiTerms.length;
         setActiveIndex(prevIndex);
-        fetchCardData(prevIndex);
     };
 
     const currentItem = activeIndex !== null ? aiTerms[activeIndex] : null;
@@ -248,6 +272,7 @@ export default function Home() {
 
     return (
         <div className="h-full w-full flex flex-col">
+            <audio ref={audioRef} />
             <div className="text-center pt-8 pb-4">
                  <h1 className="text-4xl font-bold tracking-tight mb-2">الطريقة الحديثة لتعلم اللغة الإنجليزية</h1>
                  <p className="text-xl text-muted-foreground">استكشف المصطلحات والمفاهيم التفاعلية باستخدام البطاقات التعليمية.</p>
@@ -269,12 +294,8 @@ export default function Home() {
                                     item={currentItem}
                                     cardData={cardDataCache[currentItem.term]}
                                     isLoading={isLoading}
-                                    onTermSpeak={() => {
-                                      if(activeIndex !== null && !cardDataCache[currentItem.term]) fetchCardData(activeIndex)
-                                    }}
-                                    onDefinitionSpeak={() => {
-                                      if(activeIndex !== null && !cardDataCache[currentItem.term]) fetchCardData(activeIndex)
-                                    }}
+                                    onTermSpeak={handleTermSpeak}
+                                    onDefinitionSpeak={handleDefinitionSpeak}
                                 />
                             </div>
 
