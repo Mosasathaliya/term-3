@@ -51,6 +51,7 @@ const SlidingCards: React.FC<SlidingCardsProps> = ({
         card.style.zIndex = `${100 - offset}`;
         card.style.transform = `perspective(700px) translateZ(${-12 * offset}px) translateY(${7 * offset}px) translateX(0px) rotateY(0deg)`;
         card.style.opacity = `1`;
+        card.style.transition = 'transform 300ms ease, opacity 300ms ease';
       });
     };
 
@@ -69,7 +70,9 @@ const SlidingCards: React.FC<SlidingCardsProps> = ({
         isSwiping = true;
         startX = currentX = e.clientX;
         const card = getActiveCard();
-        card && (card.style.transition = "none");
+        if (card) {
+            card.style.transition = "none";
+        }
     };
 
     const handleMove = (e: PointerEvent) => {
@@ -82,10 +85,13 @@ const SlidingCards: React.FC<SlidingCardsProps> = ({
         });
     };
 
-    const handleEnd = (e: PointerEvent) => {
+    const handleEnd = () => {
         if (!isSwiping) return;
         isSwiping = false;
-        if (animationFrameId) cancelAnimationFrame(animationFrameId);
+        if (animationFrameId) {
+          cancelAnimationFrame(animationFrameId);
+          animationFrameId = null;
+        }
 
         const deltaX = currentX - startX;
         const threshold = 50;
@@ -131,6 +137,9 @@ const SlidingCards: React.FC<SlidingCardsProps> = ({
             cardStack.removeEventListener("pointermove",handleMove);
             cardStack.removeEventListener("pointerup", handleEnd);
             cardStack.removeEventListener("pointerleave", handleEnd);
+        }
+        if (animationFrameId) {
+            cancelAnimationFrame(animationFrameId);
         }
     }
   }, [cards, onCardClick]);
