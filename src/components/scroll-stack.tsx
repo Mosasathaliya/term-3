@@ -1,8 +1,9 @@
-
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import HellBackground from "./hell-background";
 import { motion, AnimatePresence } from "framer-motion";
+import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { Button } from "./ui/button";
 
 export interface ScrollStackCard {
   title: string;
@@ -187,6 +188,15 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
             animate={{ opacity: 1, transition: { delay: 0.1 } }}
             className="w-full h-full"
          >
+            <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setIsExpanded(false)}
+                className="absolute top-4 right-4 z-[9999] h-10 w-10 rounded-full bg-black/50 text-white hover:bg-black/70 hover:text-white"
+            >
+                <X className="h-6 w-6" />
+                <span className="sr-only">Close</span>
+            </Button>
             <section
                 ref={scrollableSectionRef}
                 className="relative h-full w-full lg:w-[100%] overflow-y-scroll 
@@ -268,6 +278,10 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
                             </div>
                         );
                         })}
+                    </div>
+                     <div className="absolute inset-x-0 bottom-16 z-[999] flex justify-between px-8 text-white/50 pointer-events-none">
+                        <ArrowLeft className="h-8 w-8 animate-pulse" />
+                        <ArrowRight className="h-8 w-8 animate-pulse" />
                     </div>
                     </div>
                 </div>
