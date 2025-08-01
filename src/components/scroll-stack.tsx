@@ -2,8 +2,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import HellBackground from "./hell-background";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUp, ArrowDown, X } from "lucide-react";
+import { ArrowUp, ArrowDown, X, ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "./ui/button";
+import { cn } from "@/lib/utils";
 
 export interface ScrollStackCard {
   title: string;
@@ -20,33 +21,18 @@ interface ScrollStackProps {
   backgroundColor?: string;
   cardHeight?: string;
   animationDuration?: string;
-  sectionHeightMultiplier?: number;
-  intersectionThreshold?: number;
   className?: string;
 }
-
-const defaultBackgrounds = [
-  "https://images.pexels.com/photos/6985136/pexels-photo-6985136.jpeg",
-  "https://images.pexels.com/photos/6985128/pexels-photo-6985128.jpeg",
-  "https://images.pexels.com/photos/2847648/pexels-photo-2847648.jpeg",
-];
 
 const ScrollStack: React.FC<ScrollStackProps> = ({
   cards,
   backgroundColor = "bg-transparent",
   cardHeight = "60vh",
   animationDuration = "0.5s",
-  sectionHeightMultiplier = 3,
-  intersectionThreshold = 0.1,
   className = "",
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
-  const scrollableSectionRef = useRef<HTMLDivElement>(null);
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const cardsContainerRef = useRef<HTMLDivElement>(null);
   const [activeCardIndex, setActiveCardIndex] = useState(0);
-  const [isIntersecting, setIsIntersecting] = useState(false);
-  const ticking = useRef(false);
   const cardCount = Math.min(cards.length, 5);
 
   const cardStyle = {
@@ -58,80 +44,45 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
   };
 
   useEffect(() => {
-    if (!isExpanded) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const [entry] = entries;
-        setIsIntersecting(entry.isIntersecting);
-      },
-      { threshold: intersectionThreshold }
-    );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
+    if (!isExpanded) {
+        // Reset to the first card when collapsing
+        setActiveCardIndex(0);
     }
+  }, [isExpanded]);
 
-    const handleScroll = () => {
-      if (!ticking.current) {
-        requestAnimationFrame(() => {
-          if (!sectionRef.current || !cardsContainerRef.current) return;
+  const handleNext = () => {
+    setActiveCardIndex((prev) => Math.min(prev + 1, cardCount - 1));
+  };
 
-          const sectionRect = sectionRef.current.getBoundingClientRect();
-          const parentRect =
-            scrollableSectionRef.current?.getBoundingClientRect();
-          const viewportHeight = parentRect?.height ?? window.innerHeight;
-
-          const sectionTop = sectionRect.top - (parentRect?.top ?? 0);
-          const sectionHeight = sectionRef.current.offsetHeight;
-          const scrollableDistance = sectionHeight - viewportHeight;
-
-          let progress = 0;
-          if (sectionTop <= 0 && Math.abs(sectionTop) <= scrollableDistance) {
-            progress = Math.abs(sectionTop) / scrollableDistance;
-          } else if (sectionTop <= 0) {
-            progress = 1;
-          }
-
-          let newActiveIndex = 0;
-          const progressPerCard = 1 / cardCount;
-          for (let i = 0; i < cardCount; i++) {
-            if (progress >= progressPerCard * (i + 1)) {
-              newActiveIndex = i + 1;
-            }
-          }
-
-          setActiveCardIndex(Math.min(newActiveIndex, cardCount - 1));
-          ticking.current = false;
-        });
-        ticking.current = true;
-      }
-    };
-
-    const scrollElement = scrollableSectionRef.current;
-    scrollElement?.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-
-    return () => {
-      scrollElement?.removeEventListener("scroll", handleScroll);
-      if (sectionRef.current) observer.unobserve(sectionRef.current);
-    };
-  }, [isExpanded, cardCount, sectionHeightMultiplier, intersectionThreshold]);
+  const handlePrev = () => {
+    setActiveCardIndex((prev) => Math.max(prev - 1, 0));
+  };
 
   const getCardTransform = (index: number) => {
-    const isVisible = isIntersecting && activeCardIndex >= index;
-    const scale = 0.9 + index * 0.05;
-    let translateY = "100px";
+    const isActive = index === activeCardIndex;
+    const isPrevious = index < activeCardIndex;
 
-    if (isVisible) {
-      translateY = `${90 - index * 30}px`;
+    if (isPrevious) {
+        // Cards that have been "viewed" move up and out of the way
+        return {
+            transform: `translateY(-${(activeCardIndex - index) * 150}%) scale(0.8)`,
+            opacity: 0,
+            zIndex: 10 + index,
+            pointerEvents: "none",
+        };
     }
+
+    const displayIndex = index - activeCardIndex;
+
+    const scale = 1 - displayIndex * 0.05;
+    const translateY = `${displayIndex * 30}px`;
+    const opacity = displayIndex < 3 ? 1 : 0; // Only show next 2 cards
 
     return {
       transform: `translateY(${translateY}) scale(${scale})`,
-      opacity: isVisible ? (index === 0 ? 0.9 : 1) : 0,
-      zIndex: 10 + index * 10,
-      pointerEvents: isVisible ? "auto" : "none",
+      opacity: opacity,
+      zIndex: 10 + (cardCount - index),
+      pointerEvents: isActive ? "auto" : "none",
     };
   };
 
@@ -182,11 +133,13 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
         )}
       </AnimatePresence>
 
-      {isExpanded && (
+      <AnimatePresence>
+        {isExpanded && (
          <motion.div
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { delay: 0.1 } }}
-            className="w-full h-full"
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: {duration: 0.3} }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
          >
             <Button
                 variant="ghost"
@@ -197,98 +150,101 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
                 <X className="h-6 w-6" />
                 <span className="sr-only">Close</span>
             </Button>
-            <section
-                ref={scrollableSectionRef}
-                className="relative h-full w-full lg:w-[100%] overflow-y-scroll 
-                scrollbar-thin scrollbar-thumb-gray-500 scrollbar-track-gray-300"
-            >
+
+             <div className="w-full h-full flex items-center justify-center">
                 <div
-                ref={sectionRef}
-                className={`relative ${className}`}
-                style={{ height: `${sectionHeightMultiplier * 85}vh` }}
+                    className={cn(
+                        "relative w-full max-w-5xl mx-auto flex-shrink-0",
+                        className
+                    )}
+                    style={{ height: cardHeight }}
                 >
-                <div
-                    className={`sticky top-0 w-full h-screen flex items-center 
-                    justify-center overflow-hidden ${backgroundColor}`}
-                >
-                    <div className="container px-6 lg:px-8 mx-auto h-full flex flex-col justify-center">
-                    <div
-                        ref={cardsContainerRef}
-                        className="relative w-full max-w-5xl mx-auto flex-shrink-0"
-                        style={{ height: cardHeight }}
-                    >
-                        {cards.slice(0, 5).map((card, index) => {
+                    {cards.slice(0, cardCount).map((card, index) => {
                         const cardTransform = getCardTransform(index);
-
                         return (
-                            <div
-                            key={index}
-                            className={`absolute z-50 overflow-hidden shadow-xl 
-                                transition-all duration-300`}
-                            style={{
-                                ...cardStyle,
-                                top: 0,
-                                left: "50%",
-                                transform: `translateX(-50%) ${cardTransform.transform}`,
-                                width: "100%",
-                                maxWidth: "100%",
-                                opacity: cardTransform.opacity,
-                                zIndex: cardTransform.zIndex,
-                                pointerEvents:
-                                cardTransform.pointerEvents as React.CSSProperties["pointerEvents"],
-                            }}
-                            data-ai-hint={card['data-ai-hint']}
+                            <motion.div
+                                key={index}
+                                className="absolute z-50 overflow-hidden shadow-xl"
+                                style={{
+                                    ...cardStyle,
+                                    top: 0,
+                                    left: "50%",
+                                    width: "100%",
+                                    maxWidth: "100%",
+                                    originX: '50%',
+                                    originY: '50%',
+                                }}
+                                initial={false}
+                                animate={{
+                                    transform: `translateX(-50%) ${cardTransform.transform}`,
+                                    opacity: cardTransform.opacity,
+                                    zIndex: cardTransform.zIndex,
+                                    pointerEvents: cardTransform.pointerEvents as React.CSSProperties["pointerEvents"],
+                                }}
+                                data-ai-hint={card['data-ai-hint']}
                             >
-                            <HellBackground
-                                className="absolute top-0 left-0 -z-10 h-full w-full"
-                                color={card.color || "#8B0000"}
-                            />
-                            <div className="absolute inset-0 z-0 bg-black/50" />
+                                <HellBackground
+                                    className="absolute top-0 left-0 -z-10 h-full w-full"
+                                    color={card.color || "#8B0000"}
+                                />
+                                <div className="absolute inset-0 z-0 bg-black/50" />
 
+                                {card.badge && (
+                                    <div className="absolute top-4 right-4 z-20">
+                                        <div className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-white/20 backdrop-blur-sm text-white">
+                                            <span className="text-sm font-medium">{card.badge}</span>
+                                        </div>
+                                    </div>
+                                )}
 
-                            {card.badge && (
-                                <div className="absolute top-4 right-4 z-20">
-                                <div className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-white/20 backdrop-blur-sm text-white">
-                                    <span className="text-sm font-medium">
-                                    {card.badge}
-                                    </span>
-                                </div>
-                                </div>
-                            )}
-
-                            <div className="relative z-10 p-5 sm:p-6 md:p-8 h-full flex items-center">
-                                {card.content ? (
-                                card.content
-                                ) : (
-                                <div className="max-w-lg">
-                                    <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight mb-4">
-                                    {card.title}
-                                    </h3>
-                                    {card.subtitle && (
-                                    <p className="text-lg text-white/80">
-                                        {card.subtitle}
-                                    </p>
+                                <div className="relative z-10 p-5 sm:p-6 md:p-8 h-full flex items-center">
+                                    {card.content ? (
+                                    card.content
+                                    ) : (
+                                    <div className="max-w-lg">
+                                        <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight mb-4">
+                                        {card.title}
+                                        </h3>
+                                        {card.subtitle && (
+                                        <p className="text-lg text-white/80">
+                                            {card.subtitle}
+                                        </p>
+                                        )}
+                                    </div>
                                     )}
                                 </div>
-                                )}
-                            </div>
-                            </div>
+                            </motion.div>
                         );
-                        })}
-                    </div>
-                     <div className="absolute inset-x-0 bottom-16 z-[999] flex justify-center text-white/50 pointer-events-none">
-                        <div className="flex flex-col items-center gap-1">
-                          <ArrowUp className="h-6 w-6 animate-pulse" />
-                          <span className="text-xs">اسحب</span>
-                          <ArrowDown className="h-6 w-6 animate-pulse" />
-                        </div>
-                    </div>
-                    </div>
+                    })}
                 </div>
-                </div>
-            </section>
+            </div>
+
+            {/* Navigation Buttons */}
+             <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-[999] flex gap-4">
+                <Button
+                    variant="outline"
+                    size="lg"
+                    onClick={handlePrev}
+                    disabled={activeCardIndex === 0}
+                    className="rounded-full h-14 w-14 p-0 bg-white/20 border-white/30 text-white hover:bg-white/30 disabled:opacity-50"
+                >
+                    <ArrowLeft className="h-7 w-7" />
+                    <span className="sr-only">Previous Card</span>
+                </Button>
+                 <Button
+                    variant="outline"
+                    size="lg"
+                    onClick={handleNext}
+                    disabled={activeCardIndex === cardCount - 1}
+                    className="rounded-full h-14 w-14 p-0 bg-white/20 border-white/30 text-white hover:bg-white/30 disabled:opacity-50"
+                >
+                    <ArrowRight className="h-7 w-7" />
+                    <span className="sr-only">Next Card</span>
+                </Button>
+            </div>
         </motion.div>
       )}
+      </AnimatePresence>
     </div>
   );
 };
