@@ -7,6 +7,7 @@ export interface ScrollStackCard {
   badge?: string;
   backgroundImage?: string;
   content?: React.ReactNode;
+  [key: `data-ai-hint`]: string;
 }
 
 interface ScrollStackProps {
@@ -27,7 +28,7 @@ const defaultBackgrounds = [
 
 const ScrollStack: React.FC<ScrollStackProps> = ({
   cards,
-  backgroundColor = "bg-background", // Changed default to "bg-background"
+  backgroundColor = "bg-transparent",
   cardHeight = "60vh",
   animationDuration = "0.5s",
   sectionHeightMultiplier = 3,
@@ -170,6 +171,7 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
                       pointerEvents:
                         cardTransform.pointerEvents as React.CSSProperties["pointerEvents"],
                     }}
+                    data-ai-hint={card['data-ai-hint']}
                   >
                     <div
                       className="absolute inset-0 z-0 bg-gradient-to-b from-black/40 to-black/80"
