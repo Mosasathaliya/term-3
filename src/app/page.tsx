@@ -2,7 +2,8 @@
 "use client";
 
 import * as React from 'react';
-import { getCardData } from '@/ai/flows/card-flow';
+import { getTermData, type TermDataOutput } from '@/ai/flows/term-flow';
+import { getDefinitionData, type DefinitionDataOutput } from '@/ai/flows/definition-flow';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { Loader2, Volume2, ArrowLeft, ArrowRight, X } from 'lucide-react';
@@ -99,24 +100,20 @@ const aiTerms = [
     { term: "Zero-Shot Learning", definition: "Predicting unseen classes without training examples.", example: "Classifying new animal species from descriptions.", "data-ai-hint": "zero-shot" }
 ];
 
-
-type CardData = {
-  termTranslation: string;
-  termAudioUri: string;
-  definitionTranslation: string;
-  definitionAudioUri: string;
-};
+type CardData = Partial<TermDataOutput & DefinitionDataOutput>;
 
 const TermCard = ({ 
     item, 
     cardData,
-    isLoading,
+    isLoadingTerm,
+    isLoadingDefinition,
     onTermSpeak,
     onDefinitionSpeak,
  }: { 
     item: typeof aiTerms[0],
     cardData: CardData | null,
-    isLoading: boolean,
+    isLoadingTerm: boolean,
+    isLoadingDefinition: boolean,
     onTermSpeak: () => void,
     onDefinitionSpeak: () => void,
 }) => {
@@ -127,10 +124,10 @@ const TermCard = ({
                     variant="ghost"
                     size="icon"
                     onClick={onTermSpeak}
-                    disabled={isLoading && !cardData?.termAudioUri}
+                    disabled={isLoadingTerm}
                     className="flex-shrink-0"
                 >
-                    {isLoading && !cardData?.termAudioUri ? 
+                    {isLoadingTerm ? 
                         <Loader2 className="h-6 w-6 animate-spin" /> : 
                         <Volume2 className="h-6 w-6" />
                     }
@@ -145,10 +142,10 @@ const TermCard = ({
                     variant="ghost"
                     size="icon"
                     onClick={onDefinitionSpeak}
-                    disabled={isLoading && !cardData?.definitionAudioUri}
+                    disabled={isLoadingDefinition}
                     className="flex-shrink-0"
                 >
-                    {isLoading && !cardData?.definitionAudioUri ?
+                    {isLoadingDefinition ?
                         <Loader2 className="h-6 w-6 animate-spin" /> :
                         <Volume2 className="h-6 w-6" />
                     }
@@ -165,6 +162,7 @@ const TermCard = ({
                  <div className="mt-6">
                     <Badge variant="secondary">Arabic Translation</Badge>
                     <p className="text-2xl mt-2">{cardData.termTranslation}</p>
+                    {cardData.definitionTranslation && <p className="text-lg mt-1 text-white/80">{cardData.definitionTranslation}</p>}
                  </div>
             )}
         </div>
@@ -176,7 +174,7 @@ export default function Home() {
     const { toast } = useToast();
     const [activeIndex, setActiveIndex] = React.useState<number | null>(null);
     const [cardDataCache, setCardDataCache] = React.useState<Record<string, CardData>>({});
-    const [isLoading, setIsLoading] = React.useState(false);
+    const [loadingState, setLoadingState] = React.useState({ term: false, definition: false });
     const audioRef = React.useRef<HTMLAudioElement>(null);
 
     const playAudio = (src: string) => {
@@ -186,65 +184,63 @@ export default function Home() {
         }
     };
     
-    const fetchAndCacheCardData = React.useCallback(async (index: number) => {
-        const term = aiTerms[index];
-        if (!term || cardDataCache[term.term]) return cardDataCache[term.term];
-
-        setIsLoading(true);
-        try {
-            const result = await getCardData({
-                englishTerm: term.term,
-                englishDefinition: term.definition
-            });
-            setCardDataCache(prev => ({...prev, [term.term]: result}));
-            return result;
-        } catch (error) {
-            console.error("Failed to get card data:", error);
-            toast({
-                variant: "destructive",
-                title: "Error",
-                description: "Failed to load card data. Please try again.",
-            });
-            return null;
-        } finally {
-            setIsLoading(false);
-        }
-    }, [cardDataCache, toast]);
-    
     const handleCardClick = (index: number) => {
         setActiveIndex(index);
     };
 
     const handleTermSpeak = async () => {
         if (activeIndex === null) return;
-        const term = aiTerms[activeIndex];
-        const cachedData = cardDataCache[term.term];
+        const termItem = aiTerms[activeIndex];
+        const cachedData = cardDataCache[termItem.term];
 
-        if (cachedData) {
+        if (cachedData?.termAudioUri) {
             playAudio(cachedData.termAudioUri);
         } else {
-            const newData = await fetchAndCacheCardData(activeIndex);
-            if (newData) {
-                playAudio(newData.termAudioUri);
+            setLoadingState(prev => ({ ...prev, term: true }));
+            try {
+                const result = await getTermData({ englishTerm: termItem.term });
+                const updatedCache = { ...(cachedData || {}), ...result };
+                setCardDataCache(prev => ({...prev, [termItem.term]: updatedCache }));
+                playAudio(result.termAudioUri);
+            } catch (error) {
+                console.error("Failed to get term data:", error);
+                toast({
+                    variant: "destructive",
+                    title: "Error",
+                    description: "Failed to load term audio. Please try again.",
+                });
+            } finally {
+                setLoadingState(prev => ({ ...prev, term: false }));
             }
         }
     };
 
     const handleDefinitionSpeak = async () => {
         if (activeIndex === null) return;
-        const term = aiTerms[activeIndex];
-        const cachedData = cardDataCache[term.term];
+        const termItem = aiTerms[activeIndex];
+        const cachedData = cardDataCache[termItem.term];
 
-        if (cachedData) {
+        if (cachedData?.definitionAudioUri) {
             playAudio(cachedData.definitionAudioUri);
         } else {
-            const newData = await fetchAndCacheCardData(activeIndex);
-            if (newData) {
-                playAudio(newData.definitionAudioUri);
+            setLoadingState(prev => ({ ...prev, definition: true }));
+            try {
+                const result = await getDefinitionData({ englishDefinition: termItem.definition });
+                const updatedCache = { ...(cachedData || {}), ...result };
+                setCardDataCache(prev => ({...prev, [termItem.term]: updatedCache }));
+                playAudio(result.definitionAudioUri);
+            } catch (error) {
+                console.error("Failed to get definition data:", error);
+                toast({
+                    variant: "destructive",
+                    title: "Error",
+                    description: "Failed to load definition audio. Please try again.",
+                });
+            } finally {
+                setLoadingState(prev => ({ ...prev, definition: false }));
             }
         }
     };
-
 
     const handleCloseModal = () => {
         setActiveIndex(null);
@@ -293,7 +289,8 @@ export default function Home() {
                                 <TermCard 
                                     item={currentItem}
                                     cardData={cardDataCache[currentItem.term]}
-                                    isLoading={isLoading}
+                                    isLoadingTerm={loadingState.term}
+                                    isLoadingDefinition={loadingState.definition}
                                     onTermSpeak={handleTermSpeak}
                                     onDefinitionSpeak={handleDefinitionSpeak}
                                 />
