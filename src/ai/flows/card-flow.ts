@@ -116,8 +116,8 @@ const cardDataFlow = ai.defineFlow(
     
     // 2. Generate both audio files in parallel to be efficient
     const [termAudioUri, definitionAudioUri] = await Promise.all([
-        generateSpeech(input.englishTerm, 'zephyr'), // English male voice
-        generateSpeech(definitionTranslation, 'autonoe')  // Arabic female voice
+        generateSpeech(input.englishTerm, 'zephyr'), // English male voice for the term
+        generateSpeech(definitionTranslation, 'autonoe')  // Arabic female voice for the definition
     ]);
 
     // 3. Return all data in one object
