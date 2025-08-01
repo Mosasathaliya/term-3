@@ -3,11 +3,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Bot, Trophy, User } from 'lucide-react';
+import { LayoutDashboard, Bot, Trophy, User, BookOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/', label: 'Learn', icon: BookOpen },
   { href: '/ai', label: 'AI', icon: Bot },
   { href: '/scores', label: 'Scores', icon: Trophy },
 ];

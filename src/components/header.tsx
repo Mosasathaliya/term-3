@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { LayoutDashboard, Bot, User, LogOut } from 'lucide-react';
+import { Bot, User, LogOut, BookOpen, Trophy } from 'lucide-react';
 import { CrimsonCanvasIcon } from '@/components/crimson-canvas-icon';
 
 export function Header() {
@@ -20,14 +20,20 @@ export function Header() {
           <nav className="flex items-center space-x-1">
             <Button variant="ghost" size="icon" asChild>
               <Link href="/">
-                <LayoutDashboard className="h-5 w-5" />
-                <span className="sr-only">Dashboard</span>
+                <BookOpen className="h-5 w-5" />
+                <span className="sr-only">Learn</span>
               </Link>
             </Button>
             <Button variant="ghost" size="icon" asChild>
               <Link href="/ai">
                 <Bot className="h-5 w-5" />
                 <span className="sr-only">AI</span>
+              </Link>
+            </Button>
+            <Button variant="ghost" size="icon" asChild>
+              <Link href="/scores">
+                <Trophy className="h-5 w-5" />
+                <span className="sr-only">Scores</span>
               </Link>
             </Button>
             <DropdownMenu>
