@@ -51,7 +51,7 @@ async function toWav(
       bufs.push(d);
     });
     writer.on('end', function () {
-      resolve(Buffer.concat(bufs).toString('base64'));
+      resolve(`data:audio/wav;base64,${Buffer.concat(bufs).toString('base64')}`);
     });
 
     writer.write(pcmData);
@@ -81,8 +81,7 @@ const generateSpeech = async (text: string, voiceName: 'zephyr' | 'autonoe'): Pr
         'base64'
     );
 
-    const wavBase64 = await toWav(audioBuffer);
-    return `data:audio/wav;base64,${wavBase64}`;
+    return await toWav(audioBuffer);
 };
 
 // Define the consolidated Genkit Flow
@@ -98,11 +97,11 @@ const cardDataFlow = ai.defineFlow(
         name: 'translationPrompt',
         input: { schema: CardDataInputSchema },
         output: { schema: z.object({ 
-            termTranslation: z.string(),
-            definitionTranslation: z.string(),
+            termTranslation: z.string().describe("The Arabic translation of the term."),
+            definitionTranslation: z.string().describe("The Arabic translation of the definition."),
         }) },
         prompt: `
-            You are a translation assistant. For the given English term and definition, provide the Arabic translation for both.
+            You are an expert English to Arabic translator. Provide the Arabic translation for the given English term and definition.
             English Term: {{{englishTerm}}}
             English Definition: {{{englishDefinition}}}
         `,
