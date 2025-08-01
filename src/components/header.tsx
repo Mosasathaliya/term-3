@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Bot, User, LogOut, BookOpen, Trophy } from 'lucide-react';
+import { Bot, User, LogOut, BookOpen, Trophy, LayoutDashboard } from 'lucide-react';
 import { CrimsonCanvasIcon } from '@/components/crimson-canvas-icon';
 
 export function Header() {
@@ -18,6 +18,12 @@ export function Header() {
         </div>
         <div className="flex flex-1 items-center justify-end space-x-4">
           <nav className="flex items-center space-x-1">
+             <Button variant="ghost" size="icon" asChild>
+              <Link href="/dashboard">
+                <LayoutDashboard className="h-5 w-5" />
+                <span className="sr-only">Dashboard</span>
+              </Link>
+            </Button>
             <Button variant="ghost" size="icon" asChild>
               <Link href="/">
                 <BookOpen className="h-5 w-5" />
@@ -48,7 +54,7 @@ export function Header() {
               <DropdownMenuContent className="w-56" align="end" forceMount>
                 <DropdownMenuLabel className="font-normal">
                   <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium leading-none">Username</p>
+                    <p className="text-sm font-medium leading-none">المستخدم الحالي</p>
                     <p className="text-xs leading-none text-muted-foreground">
                       user@example.com
                     </p>
@@ -58,13 +64,13 @@ export function Header() {
                 <DropdownMenuItem asChild>
                    <Link href="/profile">
                     <User className="mr-2 h-4 w-4" />
-                    <span>Profile</span>
+                    <span>الملف الشخصي</span>
                    </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
                   <LogOut className="mr-2 h-4 w-4" />
-                  <span>Log out</span>
+                  <span>تسجيل الخروج</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

@@ -7,6 +7,7 @@ import { LayoutDashboard, Bot, Trophy, User, BookOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
+  { href: '/dashboard', label: 'لوحة التحكم', icon: LayoutDashboard },
   { href: '/', label: 'تعلم', icon: BookOpen },
   { href: '/ai', label: 'الذكاء الاصطناعي', icon: Bot },
   { href: '/scores', label: 'النتائج', icon: Trophy },
