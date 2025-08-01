@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -78,7 +79,7 @@ export default function ScoresPage() {
         </div>
 
         {/* User Profile & Stats */}
-        <Card>
+        <Card className="bg-card/50 backdrop-blur-sm">
             <CardHeader className="flex flex-row items-center gap-4">
                  <Avatar className="h-16 w-16">
                     <AvatarImage src="https://placehold.co/100x100.png" data-ai-hint="man portrait"/>
@@ -91,7 +92,7 @@ export default function ScoresPage() {
             </CardHeader>
             <CardContent>
                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <Card>
+                    <Card className="bg-transparent border-white/10">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                             <CardTitle className="text-sm font-medium">متوسط الدقة</CardTitle>
                             <Target className="h-4 w-4 text-muted-foreground" />
@@ -101,7 +102,7 @@ export default function ScoresPage() {
                             <p className="text-xs text-muted-foreground">+2.1% عن الشهر الماضي</p>
                         </CardContent>
                     </Card>
-                    <Card>
+                    <Card className="bg-transparent border-white/10">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                             <CardTitle className="text-sm font-medium">سرعة الإتقان</CardTitle>
                             <Zap className="h-4 w-4 text-muted-foreground" />
@@ -111,7 +112,7 @@ export default function ScoresPage() {
                             <p className="text-xs text-muted-foreground">أسرع من المتوسط</p>
                         </CardContent>
                     </Card>
-                    <Card>
+                    <Card className="bg-transparent border-white/10">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                             <CardTitle className="text-sm font-medium">الدورات المكتملة</CardTitle>
                             <Award className="h-4 w-4 text-muted-foreground" />
@@ -121,7 +122,7 @@ export default function ScoresPage() {
                             <p className="text-xs text-muted-foreground">+2 هذا الشهر</p>
                         </CardContent>
                     </Card>
-                    <Card>
+                    <Card className="bg-transparent border-white/10">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                             <CardTitle className="text-sm font-medium">وقت التعلم</CardTitle>
                             <Clock className="h-4 w-4 text-muted-foreground" />
@@ -136,7 +137,7 @@ export default function ScoresPage() {
         </Card>
 
         {/* Learning Analytics Graph */}
-        <Card>
+        <Card className="bg-card/50 backdrop-blur-sm">
           <CardHeader>
             <CardTitle>تحليلات التعلم</CardTitle>
             <CardDescription>التقدم الشهري على مدى الأشهر الستة الماضية</CardDescription>
