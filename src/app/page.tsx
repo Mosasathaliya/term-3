@@ -2,8 +2,7 @@
 "use client";
 
 import * as React from 'react';
-import { generateSpeech } from '@/ai/flows/tts-flow';
-import { translateToArabic } from '@/ai/flows/translate-flow';
+import { getCardData } from '@/ai/flows/card-flow';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -102,102 +101,52 @@ const aiTerms = [
 ];
 
 
-const TermCard = ({ item }: { item: typeof aiTerms[0] }) => {
-    const { toast } = useToast();
-    const [activeAudio, setActiveAudio] = React.useState<HTMLAudioElement | null>(null);
-    const [loadingStates, setLoadingStates] = React.useState({
-        term: false,
-        definition: false,
-        termTranslation: false,
-    });
-    const [termTranslation, setTermTranslation] = React.useState<string | null>(null);
+type CardData = {
+  termTranslation: string;
+  termAudioUri: string;
+  definitionAudioUri: string;
+};
 
-    React.useEffect(() => {
-        // Reset translation when card item changes
-        setTermTranslation(null);
-    }, [item]);
-
-    const playAudio = (audio: HTMLAudioElement) => {
-        if (activeAudio && activeAudio !== audio) {
-            activeAudio.pause();
-            activeAudio.currentTime = 0;
-        }
-        audio.play();
-        setActiveAudio(audio);
-         audio.onended = () => {
-            setActiveAudio(null);
-        };
-    };
-
-    const handleSpeak = async (text: string, voice: 'english-male' | 'arabic-female', type: 'term' | 'definition') => {
-        if (loadingStates[type]) return;
-        if (activeAudio) {
-            activeAudio.pause();
-            activeAudio.currentTime = 0;
-            setActiveAudio(null);
-        }
-
-        setLoadingStates(prev => ({ ...prev, [type]: true }));
-
-        try {
-            let textToSpeak = text;
-            if (voice === 'arabic-female') {
-                const translationResult = await translateToArabic({ text });
-                textToSpeak = translationResult.translation;
-            }
-            const result = await generateSpeech({ text: textToSpeak, voice });
-            const audio = new Audio(result.audioDataUri);
-            playAudio(audio);
-        } catch (error) {
-            console.error("Speech generation failed:", error);
-            toast({
-                variant: "destructive",
-                title: "Error",
-                description: "Failed to generate audio. Please try again.",
-            });
-        } finally {
-            setLoadingStates(prev => ({ ...prev, [type]: false }));
-        }
-    };
+const TermCard = ({ 
+    item, 
+    cardData,
+    isLoading,
+    onTermClick,
+    onDefinitionSpeak,
+ }: { 
+    item: typeof aiTerms[0],
+    cardData: CardData | null,
+    isLoading: boolean,
+    onTermClick: () => void,
+    onDefinitionSpeak: () => void,
+}) => {
     
-    const handleTranslateTerm = async () => {
-        if (termTranslation) return;
-        setLoadingStates(prev => ({...prev, termTranslation: true}));
-        try {
-            const result = await translateToArabic({ text: item.term });
-            setTermTranslation(result.translation);
-        } catch (error) {
-            console.error("Translation failed:", error);
-            toast({ variant: "destructive", title: "Error", description: "Failed to translate word." });
-        } finally {
-            setLoadingStates(prev => ({...prev, termTranslation: false}));
+    const playAudio = (src: string) => {
+        if (src) {
+            const audio = new Audio(src);
+            audio.play();
         }
-    };
-    
-    const handleTermClick = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        handleSpeak(item.term, 'english-male', 'term');
     };
 
     return (
         <Card className="h-full w-full bg-card/50 backdrop-blur-sm border-0 flex flex-col justify-center text-white">
             <CardContent className="p-8 h-full flex flex-col justify-center">
                 <h3 className="text-4xl font-bold mb-6">
-                    <Popover onOpenChange={(open) => open && handleTranslateTerm()}>
+                    <Popover>
                         <PopoverTrigger asChild>
                             <span 
                                 className="cursor-pointer hover:text-primary transition-colors flex items-center gap-4"
-                                onClick={handleTermClick}
+                                onClick={() => cardData?.termAudioUri && playAudio(cardData.termAudioUri)}
                              >
-                                 {loadingStates.term ? 
+                                 {isLoading ? 
                                     <Loader2 className="h-6 w-6 animate-spin" /> : 
                                     <Volume2 className="h-6 w-6" />
                                  }
                                 {item.term}
                             </span>
                         </PopoverTrigger>
-                        <PopoverContent className="w-auto bg-card text-card-foreground">
-                            {loadingStates.termTranslation ? <Loader2 className="h-5 w-5 animate-spin" /> : <p className="text-lg">{termTranslation}</p>}
+                        <PopoverContent onOpenAutoFocus={onTermClick} className="w-auto bg-card text-card-foreground">
+                             {isLoading || !cardData ? <Loader2 className="h-5 w-5 animate-spin" /> : <p className="text-lg">{cardData.termTranslation}</p>}
                         </PopoverContent>
                     </Popover>
                 </h3>
@@ -207,11 +156,11 @@ const TermCard = ({ item }: { item: typeof aiTerms[0] }) => {
                      <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => handleSpeak(item.definition, 'arabic-female', 'definition')}
-                        disabled={loadingStates.definition}
+                        onClick={() => cardData?.definitionAudioUri && playAudio(cardData.definitionAudioUri)}
+                        disabled={isLoading || !cardData}
                         className="flex-shrink-0"
                     >
-                        {loadingStates.definition ?
+                        {isLoading ?
                             <Loader2 className="h-6 w-6 animate-spin" /> :
                             <Volume2 className="h-6 w-6" />
                         }
@@ -230,8 +179,42 @@ const TermCard = ({ item }: { item: typeof aiTerms[0] }) => {
 
 
 export default function Home() {
+    const { toast } = useToast();
     const [currentIndex, setCurrentIndex] = React.useState(0);
     const [direction, setDirection] = React.useState(0);
+    const [cardDataCache, setCardDataCache] = React.useState<Record<string, CardData>>({});
+    const [isLoading, setIsLoading] = React.useState(false);
+
+    const currentTerm = aiTerms[currentIndex];
+    const currentCardData = cardDataCache[currentTerm.term];
+
+    const fetchCardData = React.useCallback(async (index: number) => {
+        const term = aiTerms[index];
+        if (cardDataCache[term.term] || isLoading) return;
+
+        setIsLoading(true);
+        try {
+            const result = await getCardData({
+                englishTerm: term.term,
+                englishDefinition: term.definition
+            });
+            setCardDataCache(prev => ({...prev, [term.term]: result}));
+        } catch (error) {
+            console.error("Failed to get card data:", error);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Failed to load card data. Please check your API key and quota.",
+            });
+        } finally {
+            setIsLoading(false);
+        }
+    }, [cardDataCache, isLoading, toast]);
+
+
+    React.useEffect(() => {
+        fetchCardData(currentIndex);
+    }, [currentIndex, fetchCardData]);
 
     const handleNext = () => {
         setDirection(1);
@@ -242,28 +225,22 @@ export default function Home() {
         setDirection(-1);
         setCurrentIndex((prevIndex) => (prevIndex - 1 + aiTerms.length) % aiTerms.length);
     };
-
-    const currentTerm = aiTerms[currentIndex];
     
     const variants = {
-        enter: (direction: number) => {
-            return {
-                x: direction > 0 ? 1000 : -1000,
-                opacity: 0
-            };
-        },
+        enter: (direction: number) => ({
+            x: direction > 0 ? 1000 : -1000,
+            opacity: 0
+        }),
         center: {
             zIndex: 1,
             x: 0,
             opacity: 1
         },
-        exit: (direction: number) => {
-            return {
-                zIndex: 0,
-                x: direction < 0 ? 1000 : -1000,
-                opacity: 0
-            };
-        }
+        exit: (direction: number) => ({
+            zIndex: 0,
+            x: direction < 0 ? 1000 : -1000,
+            opacity: 0
+        })
     };
 
     return (
@@ -288,7 +265,13 @@ export default function Home() {
                             }}
                             className="absolute w-full h-full"
                         >
-                            <TermCard item={currentTerm} />
+                            <TermCard 
+                                item={currentTerm} 
+                                cardData={currentCardData}
+                                isLoading={isLoading}
+                                onTermClick={() => {}}
+                                onDefinitionSpeak={() => {}}
+                            />
                         </motion.div>
                     </AnimatePresence>
                  </div>
