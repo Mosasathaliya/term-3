@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -27,9 +28,9 @@ const blurClassMap: Record<BlurSize, string> = {
 };
 
 const vertexShaderSource = `
-  attribute vec4 a_position;
+  attribute vec2 a_position;
   void main() {
-    gl_Position = a_position;
+    gl_Position = vec4(a_position, 0.0, 1.0);
   }
 `;
 
@@ -40,119 +41,109 @@ const fragmentShaderSource = `
   uniform float iTime;
   uniform vec3 uColor;
 
-  #define SPIN_ROTATION -2.0
-  #define SPIN_SPEED 7.0
-  #define OFFSET vec2(0.0)
-  #define COLOUR_1 vec4(uColor.rgb, 1.0)
-  #define COLOUR_2 vec4(0.0, 0.42, 0.706, 1.0)
-  #define COLOUR_3 vec4(0.086, 0.137, 0.145, 1.0)
-  #define CONTRAST 3.5
-  #define LIGTHING 0.4
-  #define SPIN_AMOUNT 0.25
-  #define PIXEL_FILTER 745.0
-  #define SPIN_EASE 1.0
-  #define PI 3.14159265359
-  #define IS_ROTATE false
+  vec3 palette( float t ) {
+      vec3 a = vec3(0.5, 0.5, 0.5);
+      vec3 b = vec3(0.5, 0.5, 0.5);
+      vec3 c = vec3(1.0, 1.0, 1.0);
+      vec3 d = vec3(0.263,0.416,0.557);
+      return a + b*cos( 6.28318*(c*t+d) );
+  }
 
   void main() {
-      float pixel_size = length(iResolution.xy) / PIXEL_FILTER;
-      vec2 screen_coords = gl_FragCoord.xy;
-      vec2 uv = (floor(screen_coords.xy*(1./pixel_size))*pixel_size - 0.5*iResolution.xy)/length(iResolution.xy) - OFFSET;
-      float uv_len = length(uv);
-
-      float speed = (SPIN_ROTATION*SPIN_EASE*0.2);
-      if(IS_ROTATE){
-         speed = iTime * speed;
+      vec2 uv = (gl_FragCoord.xy * 2.0 - iResolution.xy) / iResolution.y;
+      vec2 uv0 = uv;
+      vec3 finalColor = vec3(0.0);
+      
+      for (float i = 0.0; i < 4.0; i++) {
+          uv = fract(uv * 1.5) - 0.5;
+          float d = length(uv) * exp(-length(uv0));
+          vec3 col = palette(length(uv0) + i*.4 + iTime*.4);
+          d = sin(d*8. + iTime)/8.;
+          d = abs(d);
+          d = pow(0.01 / d, 1.2);
+          finalColor += col * d;
       }
-      speed += 302.2;
+      
+      // Mix with the user-provided color
+      finalColor = mix(finalColor, uColor, 0.5);
 
-      float new_pixel_angle = atan(uv.y, uv.x) + speed - SPIN_EASE*20.*(1.*SPIN_AMOUNT*uv_len + (1. - 1.*SPIN_AMOUNT));
-      vec2 mid = (iResolution.xy/length(iResolution.xy))/2.;
-      uv = (vec2((uv_len * cos(new_pixel_angle) + mid.x), (uv_len * sin(new_pixel_angle) + mid.y)) - mid);
-
-      uv *= 30.;
-      speed = iTime*(SPIN_SPEED);
-      vec2 uv2 = vec2(uv.x+uv.y);
-
-      for(int i=0; i < 5; i++) {
-          uv2 += sin(max(uv.x, uv.y)) + uv;
-          uv  += 0.5*vec2(cos(5.1123314 + 0.353*uv2.y + speed*0.131121),sin(uv2.x - 0.113*speed));
-          uv  -= 1.0*cos(uv.x + uv.y) - 1.0*sin(uv.x*0.711 - uv.y);
-      }
-
-      float contrast_mod = (0.25*CONTRAST + 0.5*SPIN_AMOUNT + 1.2);
-      float paint_res = min(2., max(0.,length(uv)*(0.035)*contrast_mod));
-      float c1p = max(0.,1. - contrast_mod*abs(1.-paint_res));
-      float c2p = max(0.,1. - contrast_mod*abs(paint_res));
-      float c3p = 1. - min(1., c1p + c2p);
-      float light = (LIGTHING - 0.2)*max(c1p*5. - 4., 0.) + LIGTHING*max(c2p*5. - 4., 0.);
-
-      vec4 finalColor = (0.3/CONTRAST)*COLOUR_1 + (1. - 0.3/CONTRAST)*(COLOUR_1*c1p + COLOUR_2*c2p + vec4(c3p*COLOUR_3.rgb, c3p*COLOUR_1.a)) + light;
-      gl_FragColor = finalColor;
+      gl_FragColor = vec4(finalColor, 1.0);
   }
 `;
 
 function HellBackground({
   backdropBlurAmount = "none",
   className = "",
-  color = "#a04000",
+  color = "#800000",
 }: HellBackgroundProps): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationFrameId = useRef<number | null>(null);
+  const glRef = useRef<WebGLRenderingContext | null>(null);
+  const programRef = useRef<WebGLProgram | null>(null);
+  const startTimeRef = useRef<number>(Date.now());
 
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const gl = canvas.getContext("webgl");
-    if (!gl) {
-      console.error("WebGL not supported");
-      return;
+    // Initialize WebGL context and shaders only once.
+    if (!glRef.current) {
+        const gl = canvas.getContext("webgl");
+        if (!gl) {
+          console.error("WebGL not supported");
+          return;
+        }
+        glRef.current = gl;
+
+        const compileShader = (type: number, source: string): WebGLShader | null => {
+          const shader = gl.createShader(type);
+          if (!shader) return null;
+          gl.shaderSource(shader, source);
+          gl.compileShader(shader);
+          if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+            console.error("Shader compilation error:", gl.getShaderInfoLog(shader));
+            gl.deleteShader(shader);
+            return null;
+          }
+          return shader;
+        };
+
+        const vertexShader = compileShader(gl.VERTEX_SHADER, vertexShaderSource);
+        const fragmentShader = compileShader(gl.FRAGMENT_SHADER, fragmentShaderSource);
+        if (!vertexShader || !fragmentShader) return;
+
+        const program = gl.createProgram();
+        if (!program) return;
+        gl.attachShader(program, vertexShader);
+        gl.attachShader(program, fragmentShader);
+        gl.linkProgram(program);
+
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+          console.error("Program linking error:", gl.getProgramInfoLog(program));
+          return;
+        }
+        programRef.current = program;
+
+        const positionBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+        gl.bufferData(
+          gl.ARRAY_BUFFER,
+          new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+          gl.STATIC_DRAW
+        );
+
+        const positionLocation = gl.getAttribLocation(program, "a_position");
+        gl.enableVertexAttribArray(positionLocation);
+        gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
     }
 
-    const compileShader = (type: number, source: string): WebGLShader | null => {
-      const shader = gl.createShader(type);
-      if (!shader) return null;
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        console.error("Shader compilation error:", gl.getShaderInfoLog(shader));
-        gl.deleteShader(shader);
-        return null;
-      }
-      return shader;
-    };
-
-    const vertexShader = compileShader(gl.VERTEX_SHADER, vertexShaderSource);
-    const fragmentShader = compileShader(gl.FRAGMENT_SHADER, fragmentShaderSource);
-    if (!vertexShader || !fragmentShader) return;
-
-    const program = gl.createProgram();
+    const gl = glRef.current;
+    const program = programRef.current;
     if (!program) return;
-    gl.attachShader(program, vertexShader);
-    gl.attachShader(program, fragmentShader);
-    gl.linkProgram(program);
-
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      console.error("Program linking error:", gl.getProgramInfoLog(program));
-      return;
-    }
-
+    
     gl.useProgram(program);
-
-    const positionBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
-      gl.STATIC_DRAW
-    );
-
-    const positionLocation = gl.getAttribLocation(program, "a_position");
-    gl.enableVertexAttribArray(positionLocation);
-    gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
-
+    
     const iResolutionLocation = gl.getUniformLocation(program, "iResolution");
     const iTimeLocation = gl.getUniformLocation(program, "iTime");
     const uColorLocation = gl.getUniformLocation(program, "uColor");
@@ -166,20 +157,26 @@ function HellBackground({
       };
     };
 
-    let startTime = Date.now();
-
     const render = () => {
-      if(!canvasRef.current) return;
+      const currentCanvas = canvasRef.current;
+      if(!currentCanvas || !gl || !program) {
+        if (animationFrameId.current) {
+            cancelAnimationFrame(animationFrameId.current);
+        }
+        return;
+      }
       
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
+      const width = currentCanvas.clientWidth;
+      const height = currentCanvas.clientHeight;
+      if (currentCanvas.width !== width || currentCanvas.height !== height) {
+        currentCanvas.width = width;
+        currentCanvas.height = height;
         gl.viewport(0, 0, width, height);
       }
       
-      const currentTime = (Date.now() - startTime) / 1000;
+      gl.useProgram(program);
+      
+      const currentTime = (Date.now() - startTimeRef.current) / 1000;
       gl.uniform2f(iResolutionLocation, width, height);
       gl.uniform1f(iTimeLocation, currentTime);
       
@@ -190,6 +187,10 @@ function HellBackground({
       animationFrameId.current = requestAnimationFrame(render);
     };
     
+    // Stop any previous animation loop before starting a new one
+    if (animationFrameId.current) {
+        cancelAnimationFrame(animationFrameId.current);
+    }
     render();
 
     return () => {
