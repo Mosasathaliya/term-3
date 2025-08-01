@@ -31,6 +31,13 @@ const sampleCards: ScrollStackCard[] = [
         color: "#fb8500",
         "data-ai-hint": "project management"
     },
+    {
+        title: "اختبار للتواصل",
+        subtitle: "اختبر معلوماتك وتواصل معنا.",
+        badge: "اختبار",
+        color: "#588157",
+        "data-ai-hint": "contact test"
+    },
 ];
 
 
