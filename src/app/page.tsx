@@ -46,6 +46,7 @@ const lessons = {
             activity: "Condense abstracts by 30%",
             tool: "Hemingway App",
             deliverable: "Concise summary",
+            robustExplanation: "Ellipsis is the intentional omission of words from a sentence that are understood from the context. It is a powerful stylistic device used to avoid repetition and create more concise, elegant, and impactful prose. For example, instead of saying 'I went to the store, and she went to the store too,' you can use ellipsis to say 'I went to the store, and she did too.'"
           },
         ],
       },
