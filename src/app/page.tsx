@@ -25,6 +25,7 @@ const lessons = {
             activity: "Rewrite HR policies using subjunctive",
             tool: "Grammarly",
             deliverable: "Formal email with 5 subjunctives",
+            robustExplanation: "The subjunctive mood is a verb form used to express things that are not certain, such as wishes, possibilities, or hypothetical situations. It's often found in clauses starting with 'if' or 'that' and is crucial for conveying a formal or speculative tone, distinguishing it from the indicative mood which states facts."
           },
           {
             code: "1.1.2",
@@ -149,6 +150,7 @@ const LessonCard = ({ lesson }: { lesson: any }) => (
             <CardDescription>الهدف: {lesson.objective}</CardDescription>
         </CardHeader>
         <CardContent className="text-sm space-y-2">
+            {lesson.robustExplanation && <p className="text-foreground/90 bg-primary/10 p-3 rounded-md border border-primary/20"><strong className="text-accent block mb-1">شرح مفصل:</strong> {lesson.robustExplanation}</p>}
             <p><strong className="text-accent">الإحماء:</strong> {lesson.warmUp}</p>
             <p><strong className="text-accent">العرض:</strong> {lesson.presentation}</p>
             <p><strong className="text-accent">النشاط:</strong> {lesson.activity}</p>
