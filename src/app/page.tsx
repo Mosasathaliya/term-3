@@ -202,16 +202,16 @@ export default function LearnPage() {
               <CardDescription>هيكل عالمي لجميع الدروس</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
-              <p><strong>المستوى:</strong> [CEFR]</p>
-              <p><strong>المدة:</strong> 90 دقيقة</p>
-              <p><strong>الهدف:</strong> [نتيجة قابلة للقياس]</p>
-              <ul className="list-disc pl-5 space-y-1 mt-2">
-                  <li><strong>الإحماء (15 دقيقة):</strong> مهمة تنشيطية مع تهيئة عصبية</li>
-                  <li><strong>العرض (20 دقيقة):</strong> شرح القاعدة + أمثلة</li>
-                  <li><strong>الممارسة الموجهة (25 دقيقة):</strong> نشاط تدعيمي</li>
-                  <li><strong>الإنتاج (20 دقيقة):</strong> مهمة تطبيقية في العالم الحقيقي</li>
-                  <li><strong>التقييم (10 دقائق):</strong> تذكرة خروج/فحص الأداء</li>
-              </ul>
+              <p><strong className="text-accent">المستوى:</strong> [CEFR]</p>
+              <p><strong className="text-accent">المدة:</strong> 90 دقيقة</p>
+              <p><strong className="text-accent">الهدف:</strong> [نتيجة قابلة للقياس]</p>
+              <div className="pl-4 mt-2 space-y-1">
+                <p><strong className="text-accent">الإحماء (15 دقيقة):</strong> مهمة تنشيطية مع تهيئة عصبية</p>
+                <p><strong className="text-accent">العرض (20 دقيقة):</strong> شرح القاعدة + أمثلة</p>
+                <p><strong className="text-accent">الممارسة الموجهة (25 دقيقة):</strong> نشاط تدعيمي</p>
+                <p><strong className="text-accent">الإنتاج (20 دقيقة):</strong> مهمة تطبيقية في العالم الحقيقي</p>
+                <p><strong className="text-accent">التقييم (10 دقائق):</strong> تذكرة خروج/فحص الأداء</p>
+              </div>
           </CardContent>
       </Card>
       
