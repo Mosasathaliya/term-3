@@ -36,6 +36,7 @@ const lessons = {
             activity: "Create inverted headlines",
             tool: "QuillBot",
             deliverable: "Headline portfolio",
+            robustExplanation: "Inversion is a literary technique where the normal order of words is reversed, typically by placing an adverb or auxiliary verb before the subject. It is used to create emphasis, add a formal or literary tone, or create a more dramatic effect. For example, instead of 'I have never seen such a beautiful sight,' one might say, 'Never have I seen such a beautiful sight.'"
           },
           {
             code: "1.1.3",
