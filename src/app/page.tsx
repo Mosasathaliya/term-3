@@ -144,12 +144,12 @@ const lessons = {
 };
 
 const LessonCard = ({ lesson }: { lesson: any }) => (
-    <Card className="bg-card/50 border-border/20">
+    <Card className="bg-card/50 border-border/20 flex flex-col h-full">
         <CardHeader>
             <CardTitle className="text-lg">الدرس {lesson.code}: {lesson.topic}</CardTitle>
             <CardDescription>الهدف: {lesson.objective}</CardDescription>
         </CardHeader>
-        <CardContent className="text-sm space-y-2">
+        <CardContent className="text-sm space-y-2 flex-grow">
             {lesson.robustExplanation && <p className="text-foreground/90 bg-primary/10 p-3 rounded-md border border-primary/20"><strong className="text-accent block mb-1">شرح مفصل:</strong> {lesson.robustExplanation}</p>}
             <p><strong className="text-accent">الإحماء:</strong> {lesson.warmUp}</p>
             <p><strong className="text-accent">العرض:</strong> {lesson.presentation}</p>
@@ -182,7 +182,7 @@ export default function LearnPage() {
                   <AccordionItem value={`unit-${mIndex}-${uIndex}`} key={uIndex} className="border-none">
                     <AccordionTrigger className="font-semibold">{unit.title}</AccordionTrigger>
                     <AccordionContent className="pt-2">
-                      <div className="space-y-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {unit.lessons.map((lesson, lIndex) => (
                            <LessonCard lesson={lesson} key={lIndex} />
                         ))}
