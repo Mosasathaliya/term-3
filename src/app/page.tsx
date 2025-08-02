@@ -144,7 +144,7 @@ const lessons = {
 };
 
 const LessonCard = ({ lesson }: { lesson: any }) => (
-    <Card className="bg-card/50 border-border/20 flex flex-col h-full">
+    <Card className="bg-card/50 backdrop-blur-sm border-border/20 flex flex-col h-full">
         <CardHeader>
             <CardTitle className="text-lg">الدرس {lesson.code}: {lesson.topic}</CardTitle>
             <CardDescription>الهدف: {lesson.objective}</CardDescription>
@@ -172,7 +172,7 @@ export default function LearnPage() {
 
       <Accordion type="multiple" className="w-full space-y-4">
         {Object.values(lessons).map((module, mIndex) => (
-          <AccordionItem value={`module-${mIndex}`} key={mIndex} className="border rounded-lg bg-card/30">
+          <AccordionItem value={`module-${mIndex}`} key={mIndex} className="border rounded-lg bg-card/30 backdrop-blur-sm">
             <AccordionTrigger className="text-xl font-bold p-4">
               {module.title}
             </AccordionTrigger>
@@ -196,7 +196,7 @@ export default function LearnPage() {
         ))}
       </Accordion>
 
-      <Card>
+      <Card className="bg-card/50 backdrop-blur-sm">
           <CardHeader>
               <CardTitle>قالب خطة الدرس</CardTitle>
               <CardDescription>هيكل عالمي لجميع الدروس</CardDescription>
@@ -215,7 +215,7 @@ export default function LearnPage() {
           </CardContent>
       </Card>
       
-      <Card>
+      <Card className="bg-card/50 backdrop-blur-sm">
         <CardHeader>
             <CardTitle>تنزيل التنسيقات الجاهزة للاستخدام</CardTitle>
         </CardHeader>
@@ -238,7 +238,7 @@ export default function LearnPage() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="bg-card/50 backdrop-blur-sm">
         <CardHeader>
             <CardTitle>قائمة التحقق من التنفيذ</CardTitle>
         </CardHeader>
