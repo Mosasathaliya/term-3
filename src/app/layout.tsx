@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { BottomNavigation } from '@/components/bottom-navigation';
@@ -24,7 +25,7 @@ export default function RootLayout({
       <body className="font-body antialiased min-h-screen bg-background">
         <VantaBackground />
         <div className="relative flex min-h-screen flex-col">
-          <main className="flex-1 container py-8 pb-24 md:pb-8">
+          <main className="flex-1 container py-8 pb-24">
             {children}
           </main>
           <BottomNavigation />
