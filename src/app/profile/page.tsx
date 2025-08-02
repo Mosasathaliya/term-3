@@ -10,10 +10,14 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
+import { useTheme } from "@/context/theme-provider";
+import { Paintbrush } from "lucide-react";
 
 export default function ProfilePage() {
   const [apiKey, setApiKey] = React.useState('');
   const { toast } = useToast();
+  const { setTheme } = useTheme();
+
 
   const handleSaveApiKey = () => {
     // In a real application, this would securely send the key to a backend.
@@ -42,6 +46,34 @@ export default function ProfilePage() {
         <p className="text-muted-foreground">إدارة حسابك وتفضيلاتك.</p>
       </div>
       <Separator />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>إعدادات المظهر</CardTitle>
+          <CardDescription>قم بتخصيص شكل التطبيق ومظهره.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                 <Button variant="outline" onClick={() => setTheme('dark')}>
+                    <Paintbrush className="mr-2 h-4 w-4" />
+                    داكن
+                </Button>
+                <Button variant="outline" onClick={() => setTheme('light')}>
+                    <Paintbrush className="mr-2 h-4 w-4" />
+                    فاتح
+                </Button>
+                <Button variant="outline" onClick={() => setTheme('colorful')}>
+                     <Paintbrush className="mr-2 h-4 w-4" />
+                    ملون
+                </Button>
+                <Button variant="outline" onClick={() => setTheme('futuristic')}>
+                     <Paintbrush className="mr-2 h-4 w-4" />
+                    مستقبلي
+                </Button>
+            </div>
+        </CardContent>
+      </Card>
+
 
       <Card>
         <CardHeader>
