@@ -3,11 +3,8 @@
 
 import * as React from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BookOpen, ChevronDown, ChevronUp, Search, SlidersHorizontal, Trash2 } from "lucide-react";
+import { BookOpen } from "lucide-react";
 
 // The complete curriculum data from the original HTML file.
 const curriculumData = [
@@ -704,56 +701,6 @@ type Module = {
 };
 
 export default function LearnPage() {
-    const [searchTerm, setSearchTerm] = React.useState("");
-    const [filters, setFilters] = React.useState({
-        module: "all",
-        unit: "all",
-        difficulty: "all",
-    });
-    const [filteredData, setFilteredData] = React.useState<Module[]>(curriculumData);
-    const [isFilterVisible, setIsFilterVisible] = React.useState(true);
-
-    const handleFilterChange = (filterName: string, value: string) => {
-        setFilters(prev => ({ ...prev, [filterName]: value, ...(filterName === "module" && { unit: "all" }) }));
-    };
-
-    const applyFilters = React.useCallback(() => {
-        let data = curriculumData;
-
-        // Module filter
-        if (filters.module !== "all") {
-            data = data.filter(m => m.module === filters.module);
-        }
-
-        // Unit filter
-        if (filters.unit !== "all") {
-            data = data.map(m => ({
-                ...m,
-                units: m.units.filter(u => u.unit === filters.unit)
-            })).filter(m => m.units.length > 0);
-        }
-
-        // Difficulty and Search term filter
-        const term = searchTerm.toLowerCase();
-        data = data.map(module => ({
-            ...module,
-            units: module.units.map(unit => ({
-                ...unit,
-                lessons: unit.lessons.filter(lesson =>
-                    (filters.difficulty === "all" || lesson.level === filters.difficulty) &&
-                    (term === "" || lesson.topic.toLowerCase().includes(term) || lesson.objective.toLowerCase().includes(term))
-                )
-            })).filter(unit => unit.lessons.length > 0)
-        })).filter(module => module.units.length > 0);
-
-        setFilteredData(data);
-    }, [filters, searchTerm]);
-
-
-    React.useEffect(() => {
-        applyFilters();
-    }, [applyFilters]);
-
     const getLevelVariant = (level: string) => {
         switch (level) {
             case 'C1': return 'secondary';
@@ -762,25 +709,6 @@ export default function LearnPage() {
             default: return 'outline';
         }
     };
-
-    const availableUnits = React.useMemo(() => {
-        if (filters.module === 'all') {
-            // When 'all' modules are selected, collect all unique units across all modules
-            const allUnits: {unit: string, title: string}[] = [];
-            const seenUnits = new Set<string>();
-            curriculumData.forEach(m => {
-                m.units.forEach(u => {
-                    if (!seenUnits.has(u.unit)) {
-                        allUnits.push(u);
-                        seenUnits.add(u.unit);
-                    }
-                });
-            });
-            return allUnits;
-        }
-        const selectedModule = curriculumData.find(m => m.module === filters.module);
-        return selectedModule ? selectedModule.units : [];
-    }, [filters.module]);
 
     return (
         <div className="space-y-6">
@@ -792,88 +720,10 @@ export default function LearnPage() {
                 </p>
             </div>
 
-            {/* Filter and Search Controls */}
-            <Card className="bg-card/50 backdrop-blur-sm p-4">
-                 <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-                    <div className="relative w-full sm:w-auto flex-grow">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                        <Input
-                            type="text"
-                            placeholder="بحث في الدروس..."
-                            className="w-full pl-10"
-                            value={searchTerm}
-                            onChange={e => setSearchTerm(e.target.value)}
-                        />
-                    </div>
-                     <Button variant="ghost" onClick={() => setIsFilterVisible(!isFilterVisible)}>
-                        <SlidersHorizontal className="h-5 w-5 mr-2"/>
-                        {isFilterVisible ? 'إخفاء الفلاتر' : 'إظهار الفلاتر'}
-                        {isFilterVisible ? <ChevronUp className="h-4 w-4 ml-2"/> : <ChevronDown className="h-4 w-4 ml-2"/>}
-                    </Button>
-                </div>
-
-                {isFilterVisible && (
-                    <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 items-end">
-                        <div className="space-y-2">
-                             <label className="text-sm font-medium">الوحدة</label>
-                             <Select value={filters.module} onValueChange={(v) => handleFilterChange('module', v)}>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="All Modules" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">كل الوحدات</SelectItem>
-                                    {curriculumData.map(m => (
-                                        <SelectItem key={m.module} value={m.module}>
-                                            الوحدة {m.module}: {m.title}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-                         <div className="space-y-2">
-                             <label className="text-sm font-medium">القسم</label>
-                            <Select value={filters.unit} onValueChange={(v) => handleFilterChange('unit', v)}>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="All Units" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">كل الأقسام</SelectItem>
-                                    {availableUnits.map(u => (
-                                        <SelectItem key={u.unit} value={u.unit}>
-                                            القسم {u.unit}: {u.title}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-                         <div className="space-y-2">
-                             <label className="text-sm font-medium">الصعوبة</label>
-                            <Select value={filters.difficulty} onValueChange={(v) => handleFilterChange('difficulty', v)}>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="All Levels" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">كل المستويات</SelectItem>
-                                    <SelectItem value="B2">B2 (فوق المتوسط)</SelectItem>
-                                    <SelectItem value="C1">C1 (متقدم)</SelectItem>
-                                    <SelectItem value="C2">C2 (إتقان)</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                        <div>
-                             <Button variant="secondary" className="w-full" onClick={() => { setFilters({ module: "all", unit: "all", difficulty: "all" }); setSearchTerm(""); }}>
-                                <Trash2 className="mr-2 h-4 w-4"/>
-                                مسح الفلاتر
-                            </Button>
-                        </div>
-                    </div>
-                )}
-            </Card>
-
             {/* Curriculum Content */}
-            {filteredData.length > 0 ? (
+            {curriculumData.length > 0 ? (
                 <div className="space-y-8">
-                    {filteredData.map(module => (
+                    {curriculumData.map(module => (
                         <div key={module.module} className="space-y-6">
                             <h2 className="text-2xl font-bold tracking-tight text-accent border-b pb-2">الوحدة {module.module}: {module.title}</h2>
                             {module.units.map(unit => (
@@ -918,5 +768,4 @@ export default function LearnPage() {
             )}
         </div>
     );
-
-    
+}
