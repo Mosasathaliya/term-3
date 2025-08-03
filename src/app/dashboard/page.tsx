@@ -34,7 +34,7 @@ export default function DashboardPage() {
        toast({
         variant: "destructive",
         title: "خطأ في إنشاء الاختبار",
-        description: "فشل في إنشاء الاختبار. الرجاء المحاولة مرة أخرى.",
+        description: "لقد أجريت عددا كبيرا جدا من الطلبات بسرعة كبيرة. يرجى الانتظار لحظة قبل المحاولة مرة أخرى.",
       });
     } finally {
       setIsGeneratingTest(false);

@@ -16,9 +16,6 @@ const WordSchema = z.object({
   definition: z.string(),
 });
 
-const TestInputSchema = z.object({
-  words: z.array(WordSchema).length(10).describe('A list of 10 words with their definitions.'),
-});
 export type TestInput = z.infer<typeof TestInputSchema>;
 
 const QuestionSchema = z.object({
@@ -63,6 +60,8 @@ const generateTestFlow = ai.defineFlow(
     `;
 
     const { output } = await ai.generate({
+      // Using the base model which may have different rate limits.
+      model: 'googleai/gemini-pro',
       prompt,
       output: {
         schema: TestOutputSchema,
