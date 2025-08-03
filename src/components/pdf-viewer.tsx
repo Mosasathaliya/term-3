@@ -34,12 +34,13 @@ export default function PdfViewer() {
 
     function onDocumentLoadError(error: Error) {
         console.error("Failed to load PDF:", error.message);
-        const errorMessage = `Failed to load PDF file. Please make sure the file exists at "public/pdfs/sample-book.pdf". Error: ${error.message}`;
+        const errorMessage = `Failed to load PDF file. Please ensure the file exists at "public/pdfs/sample-book.pdf". This is a required file for this feature to work.`;
         setPdfError(errorMessage);
         toast({
             variant: "destructive",
-            title: "Error loading PDF",
+            title: "Error Loading PDF",
             description: "Could not load the sample book. Check the file path.",
+            duration: 10000,
         });
         setIsLoading(false);
     }
@@ -74,7 +75,7 @@ export default function PdfViewer() {
     return (
         <div className="flex flex-col-reverse md:flex-row gap-4 h-full">
             <div className="flex-1 overflow-auto bg-muted/30 rounded-lg p-2 md:p-4">
-                <div className="relative">
+                <div className="relative flex items-center justify-center min-h-[500px]">
                     {isLoading && (
                         <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80 z-10">
                             <Loader2 className="h-12 w-12 animate-spin text-accent" />
@@ -82,11 +83,11 @@ export default function PdfViewer() {
                         </div>
                     )}
                      {pdfError && !isLoading && (
-                        <Card className="m-4">
+                        <Card className="m-4 border-destructive">
                             <CardContent className="p-6 flex flex-col items-center justify-center text-center">
                                 <AlertTriangle className="h-16 w-16 text-destructive mb-4" />
-                                <h2 className="text-xl font-bold">PDF Loading Error</h2>
-                                <p className="text-muted-foreground mt-2">{pdfError}</p>
+                                <h2 className="text-xl font-bold text-destructive">PDF Loading Error</h2>
+                                <p className="text-muted-foreground mt-2 max-w-md">{pdfError}</p>
                             </CardContent>
                         </Card>
                     )}
@@ -102,6 +103,7 @@ export default function PdfViewer() {
                                 onLoadSuccess={onPageLoadSuccess}
                                 renderAnnotationLayer={true} 
                                 renderTextLayer={true}
+                                loading={<Loader2 className="h-8 w-8 animate-spin text-accent"/>}
                             />
                         </Document>
                     )}
