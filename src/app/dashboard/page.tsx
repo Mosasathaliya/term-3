@@ -63,6 +63,22 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <h1 className="text-3xl font-bold tracking-tight text-center">لوحة التحكم</h1>
 
+      {/* Video Player */}
+      <Card className="bg-card/50 backdrop-blur-sm">
+        <CardHeader>
+          <div className="flex items-center gap-4">
+            <Video className="h-8 w-8 text-accent" />
+            <div>
+              <CardTitle>تعلم الفيديو</CardTitle>
+              <CardDescription>شاهد الدروس وتتبع تقدمك.</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <VideoPlayer />
+        </CardContent>
+      </Card>
+      
       {/* Story Motivation Game */}
        <Card className="bg-card/50 backdrop-blur-sm">
           <CardHeader>
@@ -80,6 +96,22 @@ export default function DashboardPage() {
             <StoryMotivationGame />
           </CardContent>
         </Card>
+        
+      {/* Card Game */}
+      <Card className="bg-card/50 backdrop-blur-sm">
+        <CardHeader>
+          <div className="flex items-center gap-4">
+            <Gamepad2 className="h-8 w-8 text-accent" />
+            <div>
+              <CardTitle>لعبة البطاقات</CardTitle>
+              <CardDescription>مراجعة المفردات الخاصة بك مع البطاقات التعليمية التفاعلية.</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <CardGame onGenerateTest={handleGenerateTest} isGeneratingTest={isGeneratingTest} />
+        </CardContent>
+      </Card>
 
       {/* Test Papers Box */}
       <Dialog open={isTestListOpen} onOpenChange={setIsTestListOpen}>
@@ -135,37 +167,6 @@ export default function DashboardPage() {
           </DialogContent>
       </Dialog>
 
-      <div className="space-y-6">
-        <Card className="bg-card/50 backdrop-blur-sm">
-          <CardHeader>
-            <div className="flex items-center gap-4">
-              <Gamepad2 className="h-8 w-8 text-accent" />
-              <div>
-                <CardTitle>لعبة البطاقات</CardTitle>
-                <CardDescription>مراجعة المفردات الخاصة بك مع البطاقات التعليمية التفاعلية.</CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <CardGame onGenerateTest={handleGenerateTest} isGeneratingTest={isGeneratingTest} />
-          </CardContent>
-        </Card>
-        
-        <Card className="bg-card/50 backdrop-blur-sm">
-          <CardHeader>
-            <div className="flex items-center gap-4">
-              <Video className="h-8 w-8 text-accent" />
-              <div>
-                <CardTitle>تعلم الفيديو</CardTitle>
-                <CardDescription>شاهد الدروس وتتبع تقدمك.</CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <VideoPlayer />
-          </CardContent>
-        </Card>
-      </div>
     </div>
   );
 }
