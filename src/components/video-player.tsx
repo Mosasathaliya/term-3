@@ -31,12 +31,15 @@ export function VideoPlayer() {
 
   React.useEffect(() => {
     if (videoRef.current) {
+        // Programmatically update the source, load it, and play it.
+        // This avoids re-mounting the <video> element.
+        videoRef.current.src = currentVideo.url;
         videoRef.current.load();
         videoRef.current.play().catch(error => {
-            console.error("Video play failed and was likely interrupted:", error);
+            console.error("Video play failed:", error);
         });
     }
-  }, [currentVideoIndex]);
+  }, [currentVideo, currentVideoIndex]);
 
 
   return (
@@ -48,9 +51,8 @@ export function VideoPlayer() {
           autoPlay
           className="w-full h-full object-cover" 
           playsInline
-          key={currentVideo.url} // Using key to ensure component re-renders on src change
         >
-          <source src={currentVideo.url} type="video/mp4" />
+          {/* The source is now set programmatically in useEffect */}
           Your browser does not support the video tag.
         </video>
       </div>
