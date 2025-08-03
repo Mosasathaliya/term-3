@@ -3,11 +3,10 @@
 
 import * as React from 'react';
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { getWordAudio } from '@/ai/flows/word-audio-flow';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
@@ -33,7 +32,8 @@ export const InteractiveText = ({ text, vocabulary, audioRef }: InteractiveTextP
 
   const words = text.split(/(\s+|[.,!?;:"“”\n\r])/);
 
-  const handleWordClick = async (word: string) => {
+  const handleWordClick = async (e: React.MouseEvent<HTMLSpanElement>, word: string) => {
+    e.stopPropagation(); // Prevents popover from closing immediately
     if (loadingWord === word) return;
     setLoadingWord(word);
     try {
@@ -51,32 +51,31 @@ export const InteractiveText = ({ text, vocabulary, audioRef }: InteractiveTextP
   };
 
   return (
-    <TooltipProvider>
       <p className="leading-relaxed text-lg text-foreground/90 whitespace-pre-wrap">
         {words.map((word, index) => {
           const cleanWord = word.replace(/[.,!?;:"“”]/g, '').toLowerCase();
           const translation = vocabularyMap[cleanWord];
+          const originalWord = word.replace(/[.,!?;:"“”]/g, '');
 
           if (translation) {
             return (
-              <Tooltip key={index} delayDuration={100}>
-                <TooltipTrigger asChild>
+              <Popover key={index}>
+                <PopoverTrigger asChild>
                   <span
                     className="text-accent font-bold cursor-pointer hover:underline"
-                    onClick={() => handleWordClick(word.replace(/[.,!?;:"“”]/g, ''))}
+                    onClick={(e) => handleWordClick(e, originalWord)}
                   >
-                    {loadingWord === word.replace(/[.,!?;:"“”]/g, '') ? <Loader2 className="h-4 w-4 animate-spin inline-block" /> : word}
+                    {loadingWord === originalWord ? <Loader2 className="h-4 w-4 animate-spin inline-block mx-1" /> : word}
                   </span>
-                </TooltipTrigger>
-                <TooltipContent>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-2">
                   <p>{translation}</p>
-                </TooltipContent>
-              </Tooltip>
+                </PopoverContent>
+              </Popover>
             );
           }
           return <span key={index}>{word}</span>;
         })}
       </p>
-    </TooltipProvider>
   );
 };
