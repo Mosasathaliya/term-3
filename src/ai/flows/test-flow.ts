@@ -63,8 +63,8 @@ const generateTestFlow = ai.defineFlow(
     `;
 
     const { output } = await ai.generate({
-      // Using a different model to potentially avoid rate limits.
-      model: 'googleai/gemini-pro',
+      // Reverting to a known working model to fix the 404 error.
+      model: 'googleai/gemini-2.0-flash',
       prompt,
       output: {
         schema: TestOutputSchema,
