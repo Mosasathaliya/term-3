@@ -7,16 +7,32 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const videoPlaylist = [
   {
-    title: "Introduction to Advanced Grammar",
-    url: "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+    title: "Lesson A1",
+    url: "/VEDIO/A1.mp4",
   },
   {
-    title: "Mastering Complex Syntax",
-    url: "https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+    title: "Lesson A2",
+    url: "/VEDIO/A2.mp4",
   },
   {
-    title: "The Nuances of Narrative Tenses",
-    url: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+    title: "Instructional Video 1",
+    url: "/VEDIO/WhatsApp Video 2025-08-03 at 02.17.36_7853a6ea.mp4",
+  },
+  {
+    title: "Instructional Video 2",
+    url: "/VEDIO/WhatsApp Video 2025-08-03 at 02.17.35_e4749628.mp4",
+  },
+  {
+    title: "Instructional Video 3",
+    url: "/VEDIO/WhatsApp Video 2025-08-03 at 02.17.38_9c2178cc.mp4",
+  },
+  {
+    title: "Instructional Video 4",
+    url: "/VEDIO/WhatsApp Video 2025-08-03 at 02.17.38_8548cc74.mp4",
+  },
+  {
+    title: "Instructional Video 5",
+    url: "/VEDIO/WhatsApp Video 2025-08-03 at 02.17.38_44227bbd.mp4",
   },
 ];
 
