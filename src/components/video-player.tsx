@@ -3,7 +3,7 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Play, Pause } from "lucide-react";
 
 const videoPlaylist = [
   { title: "Lesson A1", url: "/VEDIO/A1.mp4" },
@@ -17,6 +17,7 @@ const videoPlaylist = [
 
 export function VideoPlayer() {
   const [currentVideoIndex, setCurrentVideoIndex] = React.useState(0);
+  const [isPlaying, setIsPlaying] = React.useState(true); // Autoplay is on
   const videoRef = React.useRef<HTMLVideoElement>(null);
   
   const currentVideo = videoPlaylist[currentVideoIndex];
@@ -28,31 +29,41 @@ export function VideoPlayer() {
   const goToPreviousVideo = () => {
     setCurrentVideoIndex((prevIndex) => (prevIndex - 1 + videoPlaylist.length) % videoPlaylist.length);
   };
+
+  const togglePlayPause = () => {
+    if (videoRef.current) {
+        if (isPlaying) {
+            videoRef.current.pause();
+        } else {
+            videoRef.current.play();
+        }
+        setIsPlaying(!isPlaying);
+    }
+  };
   
   React.useEffect(() => {
     if (videoRef.current) {
+        // Programmatically update the source, load it, and play it.
+        // This avoids re-mounting the <video> element.
+        videoRef.current.src = currentVideo.url;
         videoRef.current.load();
         videoRef.current.play().catch(error => {
-            // This error can happen if the user navigates away quickly.
-            // It's safe to ignore in most cases.
             if (error.name !== 'AbortError') {
               console.error("Video play failed:", error);
             }
         });
+        setIsPlaying(true);
     }
   }, [currentVideo.url]);
-
 
   return (
     <div className="space-y-4">
       <div className="aspect-video overflow-hidden rounded-lg border bg-muted">
         <video 
           ref={videoRef}
-          controls 
-          autoPlay
           className="w-full h-full object-cover" 
           playsInline
-          key={currentVideo.url} // Use key to force re-render on src change
+          onEnded={goToNextVideo} // Go to next video when current one ends
         >
           <source src={currentVideo.url} type="video/mp4" />
           Your browser does not support the video tag.
@@ -64,6 +75,10 @@ export function VideoPlayer() {
           <Button variant="outline" size="icon" onClick={goToPreviousVideo}>
             <ChevronLeft className="h-6 w-6" />
              <span className="sr-only">Previous Video</span>
+          </Button>
+           <Button variant="outline" size="icon" onClick={togglePlayPause}>
+            {isPlaying ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6" />}
+            <span className="sr-only">{isPlaying ? 'Pause' : 'Play'}</span>
           </Button>
           <Button variant="outline" size="icon" onClick={goToNextVideo}>
             <ChevronRight className="h-6 w-6" />
