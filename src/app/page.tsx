@@ -125,17 +125,23 @@ export default function LearnPage() {
 
             if (updatedCompleted.length % 3 === 0 && updatedCompleted.length > 0) {
                 toast({ title: "Milestone Reached!", description: "Generating a test for the last 3 lessons." });
-                const lastThreeTopics = updatedCompleted.slice(-3).map(code => {
-                   return curriculumData.flatMap(m => m.units).flatMap(u => u.lessons).find(l => l.code === code)?.topic || ""
-                }).filter(Boolean);
                 
-                try {
-                    const newTest = await generateLessonTest({ topics: lastThreeTopics });
-                    setTestPapers(prev => [...prev, newTest]);
-                    toast({ title: "New Test Ready!", description: "A test based on your last 3 lessons has been added to the dashboard." });
-                } catch (error) {
-                    console.error("Failed to generate cumulative test:", error);
-                    toast({ variant: "destructive", title: "Test Generation Failed" });
+                const allLessons = curriculumData.flatMap(m => m.units.flatMap(u => u.lessons));
+                const lastThreeCodes = updatedCompleted.slice(-3);
+                const lastThreeTopics = lastThreeCodes.map(code => {
+                    return allLessons.find(l => l.code === code)?.topic;
+                }).filter((topic): topic is string => !!topic);
+
+
+                if (lastThreeTopics.length === 3) {
+                    try {
+                        const newTest = await generateLessonTest({ topics: lastThreeTopics });
+                        setTestPapers(prev => [...prev, newTest]);
+                        toast({ title: "New Test Ready!", description: "A test based on your last 3 lessons has been added to the dashboard." });
+                    } catch (error) {
+                        console.error("Failed to generate cumulative test:", error);
+                        toast({ variant: "destructive", title: "Test Generation Failed" });
+                    }
                 }
             }
         }
