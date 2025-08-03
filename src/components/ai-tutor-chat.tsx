@@ -36,14 +36,18 @@ export function AITutorChat({ topic, explanation }: AITutorChatProps) {
                 history: [],
                 question: `Please provide a simple explanation of the core concept in Arabic, using English examples from the text. The initial explanation text is: "${explanation}"`
             });
-            setMessages([
+            const newMessages = [
                 {
-                    role: 'assistant',
+                    role: 'assistant' as const,
                     text: initialResponse.responseText,
                     audioUri: initialResponse.audioUri,
                 }
-            ]);
+            ];
+            setMessages(newMessages);
             setIsThinking(false);
+            if (initialResponse.audioUri) {
+                playAudio(initialResponse.audioUri);
+            }
         };
         fetchInitialExplanation();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -79,7 +83,7 @@ export function AITutorChat({ topic, explanation }: AITutorChatProps) {
     const playAudio = (src: string) => {
         if(audioRef.current) {
             audioRef.current.src = src;
-            audioRef.current.play();
+            audioRef.current.play().catch(e => console.error("Audio playback failed:", e));
         }
     }
 
