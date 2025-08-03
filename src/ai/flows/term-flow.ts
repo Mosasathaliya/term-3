@@ -106,7 +106,7 @@ const termDataFlow = ai.defineFlow(
     });
     
     if (!media) {
-        throw new Error('Audio generation for term failed.');
+      throw new Error('Audio generation for term failed.');
     }
 
     const termAudioBuffer = Buffer.from(
