@@ -3,17 +3,21 @@
 
 import * as React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Gamepad2, Video, FileText, BookHeart, CheckCircle2 } from "lucide-react";
+import { Gamepad2, Video, FileText, BookHeart, CheckCircle2, ShieldAlert, Bot } from "lucide-react";
 import { CardGame, Word } from "@/components/card-game";
 import { VideoPlayer } from "@/components/video-player";
-import { TestPaper } from "@/components/test-paper";
+import { TestPaper, Mistake } from "@/components/test-paper";
 import { generateTest, TestOutput } from "@/ai/flows/test-flow";
 import { useToast } from "@/hooks/use-toast";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription, DialogClose } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { StoryMotivationGame, StoryData } from "@/components/story-motivation-game";
 import { useLocalStorage } from "@/hooks/use-local-storage";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { MistakeTutorChat } from "@/components/mistake-tutor-chat";
+import { ScrollArea } from "@/components/ui/scroll-area";
+
 
 export default function DashboardPage() {
   const [testPapers, setTestPapers] = useLocalStorage<TestOutput[]>("testPapers", []);
@@ -30,7 +34,11 @@ export default function DashboardPage() {
   // State for storing generated content
   const [viewedWords, setViewedWords] = useLocalStorage<Word[]>("viewedWords", []);
   const [generatedStories, setGeneratedStories] = useLocalStorage<StoryData[]>("generatedStories", []);
-
+  
+  // State for mistakes
+  const [mistakes, setMistakes] = useLocalStorage<Mistake[]>("mistakes", []);
+  const [isMistakesOpen, setIsMistakesOpen] = React.useState(false);
+  const [isMistakeTutorOpen, setIsMistakeTutorOpen] = React.useState(false);
 
   const handleGenerateTest = async (words: Word[]) => {
     setIsGeneratingTest(true);
@@ -68,6 +76,10 @@ export default function DashboardPage() {
         const newWords = words.filter(word => !prev.find(p => p.term === word.term));
         return [...prev, ...newWords];
      });
+  }
+
+  const handleNewMistake = (mistake: Mistake) => {
+    setMistakes(prev => [mistake, ...prev]);
   }
 
   const openTest = (test: TestOutput) => {
@@ -142,6 +154,83 @@ export default function DashboardPage() {
         </DialogContent>
       </Dialog>
       
+      {/* My Mistakes Box */}
+      <Dialog open={isMistakesOpen} onOpenChange={setIsMistakesOpen}>
+        <DialogTrigger asChild>
+          <Card className="bg-card/50 backdrop-blur-sm hover:bg-card/70 cursor-pointer transition-colors group">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <ShieldAlert className="h-8 w-8 text-accent group-hover:scale-110 transition-transform" />
+                  <div>
+                    <CardTitle>أخطائي</CardTitle>
+                    <CardDescription>راجع أخطاءك وتعلم منها.</CardDescription>
+                  </div>
+                </div>
+                {mistakes.length > 0 && (
+                  <Badge variant="secondary" className="animate-pulse">
+                    {mistakes.length}
+                  </Badge>
+                )}
+              </div>
+            </CardHeader>
+          </Card>
+        </DialogTrigger>
+        <DialogContent className="max-w-4xl h-[80vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle>سجل الأخطاء</DialogTitle>
+            <DialogDescription>
+              فيما يلي قائمة بالأخطاء التي ارتكبتها. انقر على كل منها لمراجعتها.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex-1 relative overflow-hidden">
+             <ScrollArea className="h-full pr-4">
+                 {mistakes.length > 0 ? (
+                    <Accordion type="single" collapsible className="w-full">
+                    {mistakes.map((mistake, index) => (
+                        <AccordionItem key={index} value={`mistake-${index}`}>
+                        <AccordionTrigger>
+                            <span className="font-semibold text-lg">{mistake.term}</span>
+                        </AccordionTrigger>
+                        <AccordionContent className="space-y-4 p-2">
+                            <div className="p-3 bg-muted/50 rounded-md">
+                                <p className="font-semibold text-base mb-1">السؤال:</p>
+                                <p>{mistake.question}</p>
+                            </div>
+                            <div className="p-3 bg-red-500/10 text-red-400 rounded-md">
+                                <p className="font-semibold text-base mb-1">إجابتك (خاطئة):</p>
+                                <p>{mistake.userAnswer}</p>
+                            </div>
+                            <div className="p-3 bg-green-500/10 text-green-400 rounded-md">
+                                <p className="font-semibold text-base mb-1">الإجابة الصحيحة:</p>
+                                <p>{mistake.correctAnswer}</p>
+                            </div>
+                             <div className="p-3 bg-blue-500/10 text-blue-300 rounded-md">
+                                <p className="font-semibold text-base mb-1">الشرح:</p>
+                                <p className="whitespace-pre-wrap">{mistake.explanation}</p>
+                            </div>
+                        </AccordionContent>
+                        </AccordionItem>
+                    ))}
+                    </Accordion>
+                ) : (
+                    <p className="text-muted-foreground text-center py-10">
+                        لا توجد أخطاء مسجلة. عمل رائع!
+                    </p>
+                )}
+             </ScrollArea>
+             {mistakes.length > 0 && (
+                 <div className="absolute bottom-4 right-4">
+                    <Button onClick={() => setIsMistakeTutorOpen(true)} className="rounded-full w-16 h-16 shadow-lg">
+                        <Bot className="h-8 w-8" />
+                        <span className="sr-only">Ask AI Tutor</span>
+                    </Button>
+                </div>
+             )}
+          </div>
+        </DialogContent>
+      </Dialog>
+      
       {/* Card Game */}
       <Card className="bg-card/50 backdrop-blur-sm">
         <CardHeader>
@@ -195,9 +284,22 @@ export default function DashboardPage() {
               </DialogHeader>
               {selectedTest && (
                 <div className="p-4">
-                   <TestPaper testData={selectedTest} onTestSubmit={handleTestSubmit} />
+                   <TestPaper testData={selectedTest} onTestSubmit={handleTestSubmit} onMistake={handleNewMistake} />
                 </div>
               )}
+          </DialogContent>
+      </Dialog>
+      
+      {/* Dialog for AI Mistake Tutor */}
+      <Dialog open={isMistakeTutorOpen} onOpenChange={setIsMistakeTutorOpen}>
+          <DialogContent className="max-w-2xl h-[70vh] flex flex-col p-0 gap-0">
+               <DialogHeader className="p-4 border-b">
+                   <DialogTitle>مدرب الأخطاء بالذكاء الاصطناعي</DialogTitle>
+                   <DialogDescription>
+                       اطرح أي شيء عن أخطائك. أنا هنا للمساعدة!
+                   </DialogDescription>
+               </DialogHeader>
+               <MistakeTutorChat mistakes={mistakes} />
           </DialogContent>
       </Dialog>
 

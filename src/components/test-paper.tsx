@@ -4,50 +4,90 @@
 import * as React from "react";
 import { TestOutput } from "@/ai/flows/test-flow";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle2, XCircle, Trophy } from "lucide-react";
+import { CheckCircle2, XCircle, Trophy, Loader2 } from "lucide-react";
+import { getMistakeExplanation } from "@/ai/flows/mistake-explanation-flow";
+
+export type Mistake = {
+  question: string;
+  userAnswer: string;
+  correctAnswer: string;
+  term: string;
+  explanation: string;
+};
 
 type TestPaperProps = {
   testData: TestOutput;
   onTestSubmit?: () => void;
+  onMistake: (mistake: Mistake) => void;
 };
 
-export function TestPaper({ testData, onTestSubmit }: TestPaperProps) {
+export function TestPaper({ testData, onTestSubmit, onMistake }: TestPaperProps) {
   const [currentQuestionIndex, setCurrentQuestionIndex] = React.useState(0);
   const [selectedAnswer, setSelectedAnswer] = React.useState<string | null>(null);
-  const [answerStatus, setAnswerStatus] = React.useState<"correct" | "incorrect" | null>(null);
+  const [answerStatus, setAnswerStatus] = React.useState<"correct" | "incorrect" | "loading" | null>(null);
   const [score, setScore] = React.useState(0);
   const [isFinished, setIsFinished] = React.useState(false);
 
   const currentQuestion = testData.questions[currentQuestionIndex];
 
-  const handleAnswerSelect = (option: string) => {
-    if (answerStatus) return; // Don't allow changing answer after submission
+  const handleNextStep = React.useCallback(() => {
+    if (currentQuestionIndex < testData.questions.length - 1) {
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+      setSelectedAnswer(null);
+      setAnswerStatus(null);
+    } else {
+      setIsFinished(true);
+    }
+  }, [currentQuestionIndex, testData.questions.length]);
+
+  const handleAnswerSelect = async (option: string) => {
+    if (answerStatus) return;
 
     setSelectedAnswer(option);
     const isCorrect = option === currentQuestion.correctAnswer;
 
     if (isCorrect) {
-      setScore(score + 1);
+      setScore(prev => prev + 1);
       setAnswerStatus("correct");
+      setTimeout(handleNextStep, 1500);
     } else {
-      setAnswerStatus("incorrect");
-    }
+      setAnswerStatus("loading");
+      try {
+        const explanationResult = await getMistakeExplanation({
+          question: currentQuestion.question,
+          wrongAnswer: option,
+          correctAnswer: currentQuestion.correctAnswer
+        });
 
-    // Move to the next question or finish the test after a short delay
-    setTimeout(() => {
-      if (currentQuestionIndex < testData.questions.length - 1) {
-        setCurrentQuestionIndex(currentQuestionIndex + 1);
-        setSelectedAnswer(null);
-        setAnswerStatus(null);
-      } else {
-        setIsFinished(true);
+        onMistake({
+          question: currentQuestion.question,
+          userAnswer: option,
+          correctAnswer: currentQuestion.correctAnswer,
+          term: currentQuestion.term,
+          explanation: explanationResult.explanation,
+        });
+
+        setAnswerStatus("incorrect");
+        setTimeout(handleNextStep, 2000); // Give more time to see the red X and the new explanation logic
+      } catch (error) {
+        console.error("Failed to get mistake explanation:", error);
+        // If explanation fails, still log the mistake with a default message
+        onMistake({
+          question: currentQuestion.question,
+          userAnswer: option,
+          correctAnswer: currentQuestion.correctAnswer,
+          term: currentQuestion.term,
+          explanation: "Could not load AI explanation for this mistake.",
+        });
+        setAnswerStatus("incorrect");
+        setTimeout(handleNextStep, 1500);
       }
-    }, 1500); // 1.5-second delay to show feedback
+    }
   };
 
   if (isFinished) {
@@ -74,7 +114,9 @@ export function TestPaper({ testData, onTestSubmit }: TestPaperProps) {
   
   const getOptionLabelClass = (option: string) => {
       if (!answerStatus || selectedAnswer !== option) return "";
-      return answerStatus === 'correct' ? "text-green-500" : "text-red-500";
+      if (answerStatus === 'correct') return "text-green-500";
+      if (answerStatus === 'incorrect') return "text-red-500";
+      return "";
   }
   
   const getOptionIndicator = (option: string) => {
@@ -84,6 +126,9 @@ export function TestPaper({ testData, onTestSubmit }: TestPaperProps) {
     }
     if (answerStatus === 'incorrect') {
       return <XCircle className="h-5 w-5 text-red-500" />;
+    }
+    if (answerStatus === 'loading') {
+      return <Loader2 className="h-5 w-5 animate-spin" />
     }
     return null;
   }
