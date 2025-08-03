@@ -27,19 +27,17 @@ export function VideoPlayer() {
     setCurrentVideoIndex((prevIndex) => (prevIndex - 1 + videoPlaylist.length) % videoPlaylist.length);
   };
   
-  const currentVideo = videoPlaylist[currentVideoIndex];
+  const currentVideoUrl = videoPlaylist[currentVideoIndex].url;
 
   React.useEffect(() => {
     if (videoRef.current) {
-        // Programmatically update the source, load it, and play it.
-        // This avoids re-mounting the <video> element.
-        videoRef.current.src = currentVideo.url;
+        videoRef.current.src = currentVideoUrl;
         videoRef.current.load();
         videoRef.current.play().catch(error => {
             console.error("Video play failed:", error);
         });
     }
-  }, [currentVideo.url]);
+  }, [currentVideoUrl]);
 
 
   return (
@@ -52,12 +50,11 @@ export function VideoPlayer() {
           className="w-full h-full object-cover" 
           playsInline
         >
-          {/* The source is now set programmatically in useEffect */}
           Your browser does not support the video tag.
         </video>
       </div>
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold">{currentVideo.title}</h3>
+        <h3 className="text-lg font-semibold">{videoPlaylist[currentVideoIndex].title}</h3>
         <div className="flex gap-2">
           <Button variant="outline" size="icon" onClick={goToPreviousVideo}>
             <ChevronLeft className="h-6 w-6" />
