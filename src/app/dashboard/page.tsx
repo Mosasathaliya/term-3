@@ -78,40 +78,6 @@ export default function DashboardPage() {
           <VideoPlayer />
         </CardContent>
       </Card>
-      
-      {/* Story Motivation Game */}
-       <Card className="bg-card/50 backdrop-blur-sm">
-          <CardHeader>
-            <div className="flex items-center gap-4">
-              <BookHeart className="h-8 w-8 text-accent" />
-              <div>
-                <CardTitle>لعبة القصة التحفيزية</CardTitle>
-                <CardDescription>
-                    عزز فهمك للقواعد من خلال قصة تفاعلية.
-                </CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <StoryMotivationGame />
-          </CardContent>
-        </Card>
-        
-      {/* Card Game */}
-      <Card className="bg-card/50 backdrop-blur-sm">
-        <CardHeader>
-          <div className="flex items-center gap-4">
-            <Gamepad2 className="h-8 w-8 text-accent" />
-            <div>
-              <CardTitle>لعبة البطاقات</CardTitle>
-              <CardDescription>مراجعة المفردات الخاصة بك مع البطاقات التعليمية التفاعلية.</CardDescription>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <CardGame onGenerateTest={handleGenerateTest} isGeneratingTest={isGeneratingTest} />
-        </CardContent>
-      </Card>
 
       {/* Test Papers Box */}
       <Dialog open={isTestListOpen} onOpenChange={setIsTestListOpen}>
@@ -152,6 +118,40 @@ export default function DashboardPage() {
           </div>
         </DialogContent>
       </Dialog>
+      
+      {/* Card Game */}
+      <Card className="bg-card/50 backdrop-blur-sm">
+        <CardHeader>
+          <div className="flex items-center gap-4">
+            <Gamepad2 className="h-8 w-8 text-accent" />
+            <div>
+              <CardTitle>لعبة البطاقات</CardTitle>
+              <CardDescription>مراجعة المفردات الخاصة بك مع البطاقات التعليمية التفاعلية.</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <CardGame onGenerateTest={handleGenerateTest} isGeneratingTest={isGeneratingTest} />
+        </CardContent>
+      </Card>
+      
+      {/* Story Motivation Game */}
+       <Card className="bg-card/50 backdrop-blur-sm">
+          <CardHeader>
+            <div className="flex items-center gap-4">
+              <BookHeart className="h-8 w-8 text-accent" />
+              <div>
+                <CardTitle>لعبة القصة التحفيزية</CardTitle>
+                <CardDescription>
+                    عزز فهمك للقواعد من خلال قصة تفاعلية.
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <StoryMotivationGame />
+          </CardContent>
+        </Card>
       
       {/* Dialog for Taking a specific test */}
       <Dialog open={isTestTakerOpen} onOpenChange={setIsTestTakerOpen}>
