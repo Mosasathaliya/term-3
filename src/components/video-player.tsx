@@ -3,7 +3,7 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Play, Pause } from "lucide-react";
+import { ChevronLeft, ChevronRight, Play, Pause, Maximize } from "lucide-react";
 
 const videoPlaylist = [
   { title: "Lesson A1", url: "/VEDIO/A1.mp4" },
@@ -19,6 +19,7 @@ export function VideoPlayer() {
   const [currentVideoIndex, setCurrentVideoIndex] = React.useState(0);
   const [isPlaying, setIsPlaying] = React.useState(true); // Autoplay is on
   const videoRef = React.useRef<HTMLVideoElement>(null);
+  const playerContainerRef = React.useRef<HTMLDivElement>(null);
   
   const currentVideo = videoPlaylist[currentVideoIndex];
 
@@ -41,10 +42,23 @@ export function VideoPlayer() {
     }
   };
   
+  const toggleFullScreen = () => {
+    const playerContainer = playerContainerRef.current;
+    if (!playerContainer) return;
+
+    if (!document.fullscreenElement) {
+        playerContainer.requestFullscreen().catch(err => {
+            console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+        });
+    } else {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        }
+    }
+  };
+
   React.useEffect(() => {
     if (videoRef.current) {
-        // Programmatically update the source, load it, and play it.
-        // This avoids re-mounting the <video> element.
         videoRef.current.src = currentVideo.url;
         videoRef.current.load();
         videoRef.current.play().catch(error => {
@@ -57,7 +71,7 @@ export function VideoPlayer() {
   }, [currentVideo.url]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" ref={playerContainerRef}>
       <div className="aspect-video overflow-hidden rounded-lg border bg-muted">
         <video 
           ref={videoRef}
@@ -83,6 +97,10 @@ export function VideoPlayer() {
           <Button variant="outline" size="icon" onClick={goToNextVideo}>
             <ChevronRight className="h-6 w-6" />
             <span className="sr-only">Next Video</span>
+          </Button>
+           <Button variant="outline" size="icon" onClick={toggleFullScreen}>
+            <Maximize className="h-6 w-6" />
+            <span className="sr-only">Fullscreen</span>
           </Button>
         </div>
       </div>
