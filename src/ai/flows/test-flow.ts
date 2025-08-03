@@ -16,7 +16,7 @@ const WordSchema = z.object({
   definition: z.string(),
 });
 
-export const TestInputSchema = z.object({
+const TestInputSchema = z.object({
   words: z.array(WordSchema).length(10).describe('A list of 10 words with their definitions.'),
 });
 export type TestInput = z.infer<typeof TestInputSchema>;
@@ -28,7 +28,7 @@ const QuestionSchema = z.object({
     term: z.string().describe("The term the question is about."),
 });
 
-export const TestOutputSchema = z.object({
+const TestOutputSchema = z.object({
   questions: z.array(QuestionSchema).length(5).describe('An array of 5 quiz questions.'),
 });
 export type TestOutput = z.infer<typeof TestOutputSchema>;
