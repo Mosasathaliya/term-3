@@ -6,9 +6,10 @@ import { Document, Page, pdfjs } from 'react-pdf';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, ChevronRight, Loader2, Bot } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2, Bot, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { PageTutorChat } from '@/components/page-tutor-chat';
+import { Card, CardContent } from '@/components/ui/card';
 
 // PDF.js worker setup
 pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
@@ -19,6 +20,7 @@ export default function PdfReaderPage() {
     const [pageText, setPageText] = React.useState("");
     const [isLoading, setIsLoading] = React.useState(true);
     const [isChatOpen, setIsChatOpen] = React.useState(false);
+    const [pdfError, setPdfError] = React.useState<string | null>(null);
     const { toast } = useToast();
 
     const pdfUrl = '/pdfs/sample-book.pdf';
@@ -27,22 +29,30 @@ export default function PdfReaderPage() {
         setNumPages(numPages);
         setPageNumber(1);
         setIsLoading(false);
+        setPdfError(null);
     }
 
     function onDocumentLoadError(error: Error) {
-        console.error("Failed to load PDF:", error);
+        console.error("Failed to load PDF:", error.message);
+        const errorMessage = `Failed to load PDF file. Please make sure the file exists at "public/pdfs/sample-book.pdf". Error: ${error.message}`;
+        setPdfError(errorMessage);
         toast({
             variant: "destructive",
             title: "Error loading PDF",
-            description: "Could not load the sample book. Please check the console for details.",
+            description: "Could not load the sample book. Check the file path.",
         });
         setIsLoading(false);
     }
     
     async function onPageLoadSuccess(page: any) {
-        const textContent = await page.getTextContent();
-        const text = textContent.items.map((item: any) => item.str).join(' ');
-        setPageText(text);
+        try {
+            const textContent = await page.getTextContent();
+            const text = textContent.items.map((item: any) => item.str).join(' ');
+            setPageText(text);
+        } catch (error) {
+            console.error("Failed to extract text from page:", error);
+            setPageText("Could not extract text from this page.");
+        }
     }
 
     function changePage(offset: number) {
@@ -71,19 +81,30 @@ export default function PdfReaderPage() {
                             <p className="mt-4 text-muted-foreground">Loading Document...</p>
                         </div>
                     )}
-                    <Document
-                        file={pdfUrl}
-                        onLoadSuccess={onDocumentLoadSuccess}
-                        onLoadError={onDocumentLoadError}
-                        className="flex justify-center"
-                    >
-                        <Page 
-                            pageNumber={pageNumber}
-                            onLoadSuccess={onPageLoadSuccess}
-                            renderAnnotationLayer={true} 
-                            renderTextLayer={true}
-                        />
-                    </Document>
+                     {pdfError && !isLoading && (
+                        <Card className="m-4">
+                            <CardContent className="p-6 flex flex-col items-center justify-center text-center">
+                                <AlertTriangle className="h-16 w-16 text-destructive mb-4" />
+                                <h2 className="text-xl font-bold">PDF Loading Error</h2>
+                                <p className="text-muted-foreground mt-2">{pdfError}</p>
+                            </CardContent>
+                        </Card>
+                    )}
+                    {!pdfError && (
+                         <Document
+                            file={pdfUrl}
+                            onLoadSuccess={onDocumentLoadSuccess}
+                            onLoadError={onDocumentLoadError}
+                            className="flex justify-center"
+                        >
+                            <Page 
+                                pageNumber={pageNumber}
+                                onLoadSuccess={onPageLoadSuccess}
+                                renderAnnotationLayer={true} 
+                                renderTextLayer={true}
+                            />
+                        </Document>
+                    )}
                 </div>
             </div>
 
@@ -95,17 +116,19 @@ export default function PdfReaderPage() {
 
             {/* Navigation and Chat Toggle Controls */}
             <div className="fixed bottom-24 right-4 z-50 flex flex-col items-end gap-2">
-                 <div className="bg-card p-2 rounded-full shadow-lg flex items-center gap-2">
-                    <Button onClick={previousPage} disabled={pageNumber <= 1} size="icon">
-                        <ChevronLeft className="h-6 w-6" />
-                    </Button>
-                    <span className="text-lg font-bold text-center w-20">
-                        Page {pageNumber} of {numPages || '--'}
-                    </span>
-                    <Button onClick={nextPage} disabled={!numPages || pageNumber >= numPages} size="icon">
-                        <ChevronRight className="h-6 w-6" />
-                    </Button>
-                </div>
+                 {!pdfError && (
+                    <div className="bg-card p-2 rounded-full shadow-lg flex items-center gap-2">
+                        <Button onClick={previousPage} disabled={pageNumber <= 1} size="icon">
+                            <ChevronLeft className="h-6 w-6" />
+                        </Button>
+                        <span className="text-lg font-bold text-center w-20">
+                            Page {pageNumber} of {numPages || '--'}
+                        </span>
+                        <Button onClick={nextPage} disabled={!numPages || pageNumber >= numPages} size="icon">
+                            <ChevronRight className="h-6 w-6" />
+                        </Button>
+                    </div>
+                 )}
                 <Button onClick={() => setIsChatOpen(!isChatOpen)} className="rounded-full w-16 h-16 shadow-lg">
                     <Bot className="h-8 w-8" />
                     <span className="sr-only">Toggle AI Tutor</span>
