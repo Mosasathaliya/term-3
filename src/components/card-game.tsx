@@ -116,38 +116,38 @@ const wordList: Word[] = [
 type CardGameProps = {
     onGenerateTest: (words: Word[]) => void;
     isGeneratingTest: boolean;
+    onNewWords: (words: Word[]) => void;
 };
 
-export function CardGame({ onGenerateTest, isGeneratingTest }: CardGameProps) {
+export function CardGame({ onGenerateTest, isGeneratingTest, onNewWords }: CardGameProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isLoading, setIsLoading] = useState<null | 'term' | 'definition'>(null);
   const [translatedTerm, setTranslatedTerm] = useState('');
   const audioRef = useRef<HTMLAudioElement>(null);
   const { toast } = useToast();
-  const [viewedWords, setViewedWords] = useState<Word[]>([]);
-  const [viewedInSession, setViewedInSession] = useState(0);
+  const [viewedWordsInSession, setViewedWordsInSession] = useState<Word[]>([]);
+  
+  const currentCard = wordList[currentIndex];
 
   const handleNextCard = () => {
-    const newIndex = (currentIndex + 1) % wordList.length;
-    setCurrentIndex(newIndex);
-    setTranslatedTerm('');
+    // Add current card to session's viewed words, avoiding duplicates
+    if (!viewedWordsInSession.find(w => w.term === currentCard.term)) {
+        const newViewedWords = [...viewedWordsInSession, currentCard];
+        setViewedWordsInSession(newViewedWords);
+        onNewWords([currentCard]); // Notify parent of the new word
 
-    const currentCard = wordList[currentIndex];
-    // Add to viewed words, avoiding duplicates
-    if (!viewedWords.find(w => w.term === currentCard.term)) {
-        const newViewedWords = [...viewedWords, currentCard];
-        setViewedWords(newViewedWords);
-
-        const newViewedInSession = viewedInSession + 1;
-        setViewedInSession(newViewedInSession);
-
-        if (newViewedInSession >= 10) {
-            onGenerateTest(newViewedWords.slice(-10));
-            setViewedInSession(0); // Reset for next batch
+        if (newViewedWords.length >= 10) {
+            onGenerateTest(newViewedWords);
+            setViewedWordsInSession([]); // Reset for next batch
             setIsOpen(false); // Close dialog
         }
     }
+    
+    // Move to next card
+    const newIndex = (currentIndex + 1) % wordList.length;
+    setCurrentIndex(newIndex);
+    setTranslatedTerm('');
   };
 
   const playAudio = (audioUri: string) => {
@@ -184,14 +184,11 @@ export function CardGame({ onGenerateTest, isGeneratingTest }: CardGameProps) {
       }
   };
   
-  const currentCard = wordList[currentIndex];
-
   const handleOpenChange = (open: boolean) => {
     setIsOpen(open);
     if(open) {
-        // Reset counters when game starts
-        setViewedInSession(0);
-        setViewedWords([]);
+        // Reset session counters when game starts
+        setViewedWordsInSession([]);
     }
   }
 
@@ -206,7 +203,7 @@ export function CardGame({ onGenerateTest, isGeneratingTest }: CardGameProps) {
         </DialogTrigger>
         <DialogContent className="sm:max-w-lg bg-card/50 backdrop-blur-lg border-border/30" dir="ltr">
           <DialogHeader>
-            <DialogTitle>لعبة البطاقات التعليمية ({viewedInSession}/10)</DialogTitle>
+            <DialogTitle>لعبة البطاقات التعليمية ({viewedWordsInSession.length}/10)</DialogTitle>
             <DialogDescription>
               انقر على أيقونة السماعة لسماع النطق. انقر على "التالي" للمتابعة.
             </DialogDescription>
@@ -254,3 +251,5 @@ export function CardGame({ onGenerateTest, isGeneratingTest }: CardGameProps) {
     </>
   );
 }
+
+    

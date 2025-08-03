@@ -3,7 +3,7 @@
 
 import * as React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Gamepad2, Video, FileText, BookHeart } from "lucide-react";
+import { Gamepad2, Video, FileText, BookHeart, CheckCircle2 } from "lucide-react";
 import { CardGame, Word } from "@/components/card-game";
 import { VideoPlayer } from "@/components/video-player";
 import { TestPaper } from "@/components/test-paper";
@@ -12,15 +12,25 @@ import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { StoryMotivationGame } from "@/components/story-motivation-game";
+import { StoryMotivationGame, StoryData } from "@/components/story-motivation-game";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 
 export default function DashboardPage() {
-  const [testPapers, setTestPapers] = React.useState<TestOutput[]>([]);
+  const [testPapers, setTestPapers] = useLocalStorage<TestOutput[]>("testPapers", []);
   const [isGeneratingTest, setIsGeneratingTest] = React.useState(false);
   const [selectedTest, setSelectedTest] = React.useState<TestOutput | null>(null);
   const [isTestListOpen, setIsTestListOpen] = React.useState(false);
   const [isTestTakerOpen, setIsTestTakerOpen] = React.useState(false);
   const { toast } = useToast();
+
+  // State for progress tracking
+  const [cardGameTestsCompleted, setCardGameTestsCompleted] = useLocalStorage("cardGameTestsCompleted", 0);
+  const [storyLessonsCompleted, setStoryLessonsCompleted] = useLocalStorage("storyLessonsCompleted", 0);
+
+  // State for storing generated content
+  const [viewedWords, setViewedWords] = useLocalStorage<Word[]>("viewedWords", []);
+  const [generatedStories, setGeneratedStories] = useLocalStorage<StoryData[]>("generatedStories", []);
+
 
   const handleGenerateTest = async (words: Word[]) => {
     setIsGeneratingTest(true);
@@ -30,7 +40,8 @@ export default function DashboardPage() {
     });
     try {
       const result = await generateTest({ words });
-      setTestPapers(prevTestPapers => [...prevTestPapers, result]);
+      setTestPapers(prev => [...prev, result]);
+      setCardGameTestsCompleted(prev => prev + 1); // Increment progress
       toast({
         title: "الاختبار جاهز!",
         description: "تمت إضافة اختبار جديد إلى أوراق الاختبار الخاصة بك.",
@@ -46,6 +57,18 @@ export default function DashboardPage() {
       setIsGeneratingTest(false);
     }
   };
+
+  const handleNewStory = (story: StoryData) => {
+    setGeneratedStories(prev => [...prev, story]);
+    setStoryLessonsCompleted(prev => prev + 1);
+  };
+
+  const handleNewWords = (words: Word[]) => {
+     setViewedWords(prev => {
+        const newWords = words.filter(word => !prev.find(p => p.term === word.term));
+        return [...prev, ...newWords];
+     });
+  }
 
   const openTest = (test: TestOutput) => {
     setSelectedTest(test);
@@ -78,7 +101,7 @@ export default function DashboardPage() {
           <VideoPlayer />
         </CardContent>
       </Card>
-
+      
       {/* Test Papers Box */}
       <Dialog open={isTestListOpen} onOpenChange={setIsTestListOpen}>
         <DialogTrigger asChild>
@@ -125,31 +148,42 @@ export default function DashboardPage() {
           <div className="flex items-center gap-4">
             <Gamepad2 className="h-8 w-8 text-accent" />
             <div>
-              <CardTitle>لعبة البطاقات</CardTitle>
-              <CardDescription>مراجعة المفردات الخاصة بك مع البطاقات التعليمية التفاعلية.</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                لعبة البطاقات
+                {cardGameTestsCompleted >= 8 && <CheckCircle2 className="h-5 w-5 text-green-500" />}
+              </CardTitle>
+              <CardDescription>
+                مراجعة المفردات الخاصة بك مع البطاقات التعليمية التفاعلية. ({cardGameTestsCompleted}/8)
+                </CardDescription>
             </div>
           </div>
         </CardHeader>
         <CardContent>
-          <CardGame onGenerateTest={handleGenerateTest} isGeneratingTest={isGeneratingTest} />
+          <CardGame onGenerateTest={handleGenerateTest} isGeneratingTest={isGeneratingTest} onNewWords={handleNewWords} />
         </CardContent>
       </Card>
-      
+
       {/* Story Motivation Game */}
        <Card className="bg-card/50 backdrop-blur-sm">
           <CardHeader>
             <div className="flex items-center gap-4">
               <BookHeart className="h-8 w-8 text-accent" />
               <div>
-                <CardTitle>لعبة القصة التحفيزية</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                    لعبة القصة التحفيزية
+                    {storyLessonsCompleted >= 25 && <CheckCircle2 className="h-5 w-5 text-green-500" />}
+                </CardTitle>
                 <CardDescription>
-                    عزز فهمك للقواعد من خلال قصة تفاعلية.
+                    عزز فهمك للقواعد من خلال قصة تفاعلية. ({storyLessonsCompleted}/25)
                 </CardDescription>
               </div>
             </div>
           </CardHeader>
           <CardContent>
-            <StoryMotivationGame onTestGenerated={(newTest) => setTestPapers(prev => [...prev, newTest])} />
+            <StoryMotivationGame 
+                onTestGenerated={(newTest) => setTestPapers(prev => [...prev, newTest])}
+                onStoryGenerated={handleNewStory}
+            />
           </CardContent>
         </Card>
       
@@ -170,3 +204,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    

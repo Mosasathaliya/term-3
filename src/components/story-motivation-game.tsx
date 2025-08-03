@@ -13,7 +13,8 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Loader2, Sparkles, BookOpen, ChevronRight } from "lucide-react";
-import { generateStory, StoryData } from "@/ai/flows/story-flow";
+import { generateStory } from "@/ai/flows/story-flow";
+import type { StoryData as StoryDataType } from "@/ai/flows/story-flow";
 import { useToast } from "@/hooks/use-toast";
 import {
   Dialog,
@@ -26,6 +27,10 @@ import { InteractiveText } from "./interactive-text";
 import { AITutorChat } from "./ai-tutor-chat";
 import { generateLessonTest } from "@/ai/flows/lesson-test-flow";
 import type { TestOutput } from "@/ai/flows/test-flow";
+
+// Exporting StoryData type for use in other components
+export type StoryData = StoryDataType;
+
 
 // Simplified curriculum data for topic selection
 const grammarTopics = [
@@ -49,9 +54,10 @@ const grammarTopics = [
 
 type StoryMotivationGameProps = {
     onTestGenerated: (newTest: TestOutput) => void;
+    onStoryGenerated: (story: StoryData) => void;
 };
 
-export function StoryMotivationGame({ onTestGenerated }: StoryMotivationGameProps) {
+export function StoryMotivationGame({ onTestGenerated, onStoryGenerated }: StoryMotivationGameProps) {
     const [selectedTopicData, setSelectedTopicData] = React.useState<{ topic: string, topicAr: string, objective: string } | null>(null);
     const [isLoading, setIsLoading] = React.useState(false);
     const [storyData, setStoryData] = React.useState<StoryData | null>(null);
@@ -76,6 +82,7 @@ export function StoryMotivationGame({ onTestGenerated }: StoryMotivationGameProp
         try {
             const result = await generateStory(selectedTopicData);
             setStoryData(result);
+            onStoryGenerated(result); // Pass story to parent
             setIsLessonOpen(true);
         } catch (error) {
             console.error("Story generation failed:", error);
@@ -208,3 +215,5 @@ export function StoryMotivationGame({ onTestGenerated }: StoryMotivationGameProp
         </div>
     );
 }
+
+    
