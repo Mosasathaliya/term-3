@@ -17,6 +17,7 @@ import { useLocalStorage } from "@/hooks/use-local-storage";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { MistakeTutorChat } from "@/components/mistake-tutor-chat";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { TranslatableText } from "@/components/translatable-text";
 
 
 export default function DashboardPage() {
@@ -153,84 +154,7 @@ export default function DashboardPage() {
           </div>
         </DialogContent>
       </Dialog>
-      
-      {/* My Mistakes Box */}
-      <Dialog open={isMistakesOpen} onOpenChange={setIsMistakesOpen}>
-        <DialogTrigger asChild>
-          <Card className="bg-card/50 backdrop-blur-sm hover:bg-card/70 cursor-pointer transition-colors group">
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <ShieldAlert className="h-8 w-8 text-accent group-hover:scale-110 transition-transform" />
-                  <div>
-                    <CardTitle>أخطائي</CardTitle>
-                    <CardDescription>راجع أخطاءك وتعلم منها.</CardDescription>
-                  </div>
-                </div>
-                {mistakes.length > 0 && (
-                  <Badge variant="secondary" className="animate-pulse">
-                    {mistakes.length}
-                  </Badge>
-                )}
-              </div>
-            </CardHeader>
-          </Card>
-        </DialogTrigger>
-        <DialogContent className="max-w-4xl h-[80vh] flex flex-col">
-          <DialogHeader>
-            <DialogTitle>سجل الأخطاء</DialogTitle>
-            <DialogDescription>
-              فيما يلي قائمة بالأخطاء التي ارتكبتها. انقر على كل منها لمراجعتها.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex-1 relative overflow-hidden">
-             <ScrollArea className="h-full pr-4">
-                 {mistakes.length > 0 ? (
-                    <Accordion type="single" collapsible className="w-full">
-                    {mistakes.map((mistake, index) => (
-                        <AccordionItem key={index} value={`mistake-${index}`}>
-                        <AccordionTrigger>
-                            <span className="font-semibold text-lg">{mistake.term}</span>
-                        </AccordionTrigger>
-                        <AccordionContent className="space-y-4 p-2">
-                            <div className="p-3 bg-muted/50 rounded-md">
-                                <p className="font-semibold text-base mb-1">السؤال:</p>
-                                <p>{mistake.question}</p>
-                            </div>
-                            <div className="p-3 bg-red-500/10 text-red-400 rounded-md">
-                                <p className="font-semibold text-base mb-1">إجابتك (خاطئة):</p>
-                                <p>{mistake.userAnswer}</p>
-                            </div>
-                            <div className="p-3 bg-green-500/10 text-green-400 rounded-md">
-                                <p className="font-semibold text-base mb-1">الإجابة الصحيحة:</p>
-                                <p>{mistake.correctAnswer}</p>
-                            </div>
-                             <div className="p-3 bg-blue-500/10 text-blue-300 rounded-md">
-                                <p className="font-semibold text-base mb-1">الشرح:</p>
-                                <p className="whitespace-pre-wrap">{mistake.explanation}</p>
-                            </div>
-                        </AccordionContent>
-                        </AccordionItem>
-                    ))}
-                    </Accordion>
-                ) : (
-                    <p className="text-muted-foreground text-center py-10">
-                        لا توجد أخطاء مسجلة. عمل رائع!
-                    </p>
-                )}
-             </ScrollArea>
-             {mistakes.length > 0 && (
-                 <div className="absolute bottom-4 right-4">
-                    <Button onClick={() => setIsMistakeTutorOpen(true)} className="rounded-full w-16 h-16 shadow-lg">
-                        <Bot className="h-8 w-8" />
-                        <span className="sr-only">Ask AI Tutor</span>
-                    </Button>
-                </div>
-             )}
-          </div>
-        </DialogContent>
-      </Dialog>
-      
+
       {/* Card Game */}
       <Card className="bg-card/50 backdrop-blur-sm">
         <CardHeader>
@@ -275,6 +199,83 @@ export default function DashboardPage() {
             />
           </CardContent>
         </Card>
+              
+      {/* My Mistakes Box */}
+      <Dialog open={isMistakesOpen} onOpenChange={setIsMistakesOpen}>
+        <DialogTrigger asChild>
+          <Card className="bg-card/50 backdrop-blur-sm hover:bg-card/70 cursor-pointer transition-colors group">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <ShieldAlert className="h-8 w-8 text-accent group-hover:scale-110 transition-transform" />
+                  <div>
+                    <CardTitle>أخطائي</CardTitle>
+                    <CardDescription>راجع أخطاءك وتعلم منها.</CardDescription>
+                  </div>
+                </div>
+                {mistakes.length > 0 && (
+                  <Badge variant="secondary" className="animate-pulse">
+                    {mistakes.length}
+                  </Badge>
+                )}
+              </div>
+            </CardHeader>
+          </Card>
+        </DialogTrigger>
+        <DialogContent className="max-w-4xl h-[80vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle>سجل الأخطاء</DialogTitle>
+            <DialogDescription>
+              فيما يلي قائمة بالأخطاء التي ارتكبتها. انقر على كل منها لمراجعتها.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex-1 relative overflow-hidden">
+             <ScrollArea className="h-full pr-4">
+                 {mistakes.length > 0 ? (
+                    <Accordion type="single" collapsible className="w-full">
+                    {mistakes.map((mistake, index) => (
+                        <AccordionItem key={index} value={`mistake-${index}`}>
+                        <AccordionTrigger>
+                            <span className="font-semibold text-lg">{mistake.term}</span>
+                        </AccordionTrigger>
+                        <AccordionContent className="space-y-4 p-2">
+                            <div className="p-3 bg-muted/50 rounded-md">
+                                <p className="font-semibold text-base mb-1">السؤال:</p>
+                                <TranslatableText text={mistake.question} />
+                            </div>
+                            <div className="p-3 bg-red-500/10 text-red-400 rounded-md">
+                                <p className="font-semibold text-base mb-1">إجابتك (خاطئة):</p>
+                                <TranslatableText text={mistake.userAnswer} />
+                            </div>
+                            <div className="p-3 bg-green-500/10 text-green-400 rounded-md">
+                                <p className="font-semibold text-base mb-1">الإجابة الصحيحة:</p>
+                                <TranslatableText text={mistake.correctAnswer} />
+                            </div>
+                             <div className="p-3 bg-blue-500/10 text-blue-300 rounded-md">
+                                <p className="font-semibold text-base mb-1">الشرح:</p>
+                                <TranslatableText text={mistake.explanation} />
+                            </div>
+                        </AccordionContent>
+                        </AccordionItem>
+                    ))}
+                    </Accordion>
+                ) : (
+                    <p className="text-muted-foreground text-center py-10">
+                        لا توجد أخطاء مسجلة. عمل رائع!
+                    </p>
+                )}
+             </ScrollArea>
+             {mistakes.length > 0 && (
+                 <div className="absolute bottom-4 right-4">
+                    <Button onClick={() => setIsMistakeTutorOpen(true)} className="rounded-full w-16 h-16 shadow-lg">
+                        <Bot className="h-8 w-8" />
+                        <span className="sr-only">Ask AI Tutor</span>
+                    </Button>
+                </div>
+             )}
+          </div>
+        </DialogContent>
+      </Dialog>
       
       {/* Dialog for Taking a specific test */}
       <Dialog open={isTestTakerOpen} onOpenChange={setIsTestTakerOpen}>
@@ -306,5 +307,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    

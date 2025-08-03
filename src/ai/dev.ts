@@ -9,3 +9,4 @@ import './flows/lesson-tutor-flow';
 import './flows/lesson-test-flow';
 import './flows/mistake-explanation-flow';
 import './flows/mistake-tutor-flow';
+import './flows/translate-flow';
