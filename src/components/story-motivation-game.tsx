@@ -121,7 +121,7 @@ export function StoryMotivationGame({ onTestGenerated }: StoryMotivationGameProp
              <audio ref={audioRef} className="hidden" />
             <div className="flex flex-col sm:flex-row gap-4">
                 <Select onValueChange={handleTopicChange}>
-                    <SelectTrigger className="w-full sm:w-[300px]">
+                    <SelectTrigger>
                         <SelectValue placeholder="اختر موضوعًا نحويًا..." />
                     </SelectTrigger>
                     <SelectContent>
@@ -188,12 +188,20 @@ export function StoryMotivationGame({ onTestGenerated }: StoryMotivationGameProp
             </Dialog>
 
             <Dialog open={isTutorOpen} onOpenChange={setIsTutorOpen}>
-                <DialogContent className="max-w-2xl h-[70vh]">
+                <DialogContent className="max-w-2xl h-[70vh] flex flex-col p-0 gap-0">
                      {storyData && selectedTopicData && (
-                        <AITutorChat
-                            topic={selectedTopicData.topic}
-                            explanation={storyData.explanation}
-                        />
+                         <>
+                            <DialogHeader className="p-4 border-b">
+                                <DialogTitle>AI Grammar Tutor</DialogTitle>
+                                <DialogDescription>
+                                    Ask anything about: {selectedTopicData.topic}
+                                </DialogDescription>
+                            </DialogHeader>
+                            <AITutorChat
+                                topic={selectedTopicData.topic}
+                                explanation={storyData.explanation}
+                            />
+                        </>
                      )}
                 </DialogContent>
             </Dialog>

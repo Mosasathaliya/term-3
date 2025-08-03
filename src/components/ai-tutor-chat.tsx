@@ -85,10 +85,6 @@ export function AITutorChat({ topic, explanation }: AITutorChatProps) {
 
     return (
         <div className="flex flex-col h-full bg-background/50">
-            <div className="p-4 border-b text-center">
-                <h3 className="font-bold text-lg">AI Grammar Tutor</h3>
-                <p className="text-sm text-muted-foreground">Ask anything about: {topic}</p>
-            </div>
             <ScrollArea className="flex-1 p-4">
                 <div className="space-y-4">
                     {messages.map((message, index) => (
