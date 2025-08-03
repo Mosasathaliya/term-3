@@ -19,7 +19,12 @@ import { getTermData } from '@/ai/flows/term-flow';
 import { getDefinitionData } from '@/ai/flows/definition-flow';
 import { useToast } from '@/hooks/use-toast';
 
-const wordList = [
+export type Word = {
+    term: string;
+    definition: string;
+};
+
+const wordList: Word[] = [
     { term: "Algorithm", definition: "Step-by-step computational procedure" },
     { term: "Artificial General Intelligence (AGI)", definition: "Hypothetical AI matching human cognitive abilities" },
     { term: "Autoencoder", definition: "Neural network compressing data then reconstructing it" },
@@ -108,17 +113,41 @@ const wordList = [
     { term: "Zero-Shot Learning", definition: "Predicting unseen classes without training examples" },
 ];
 
-export function CardGame() {
+type CardGameProps = {
+    onGenerateTest: (words: Word[]) => void;
+    isGeneratingTest: boolean;
+};
+
+export function CardGame({ onGenerateTest, isGeneratingTest }: CardGameProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isLoading, setIsLoading] = useState<null | 'term' | 'definition'>(null);
   const [translatedTerm, setTranslatedTerm] = useState('');
   const audioRef = useRef<HTMLAudioElement>(null);
   const { toast } = useToast();
+  const [viewedWords, setViewedWords] = useState<Word[]>([]);
+  const [viewedInSession, setViewedInSession] = useState(0);
 
   const handleNextCard = () => {
-    setCurrentIndex((prevIndex) => (prevIndex + 1) % wordList.length);
+    const newIndex = (currentIndex + 1) % wordList.length;
+    setCurrentIndex(newIndex);
     setTranslatedTerm('');
+
+    const currentCard = wordList[currentIndex];
+    // Add to viewed words, avoiding duplicates
+    if (!viewedWords.find(w => w.term === currentCard.term)) {
+        const newViewedWords = [...viewedWords, currentCard];
+        setViewedWords(newViewedWords);
+
+        const newViewedInSession = viewedInSession + 1;
+        setViewedInSession(newViewedInSession);
+
+        if (newViewedInSession >= 10) {
+            onGenerateTest(newViewedWords.slice(-10));
+            setViewedInSession(0); // Reset for next batch
+            setIsOpen(false); // Close dialog
+        }
+    }
   };
 
   const playAudio = (audioUri: string) => {
@@ -157,15 +186,27 @@ export function CardGame() {
   
   const currentCard = wordList[currentIndex];
 
+  const handleOpenChange = (open: boolean) => {
+    setIsOpen(open);
+    if(open) {
+        // Reset counters when game starts
+        setViewedInSession(0);
+        setViewedWords([]);
+    }
+  }
+
   return (
     <>
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <Dialog open={isOpen} onOpenChange={handleOpenChange}>
         <DialogTrigger asChild>
-          <Button>ابدأ اللعبة</Button>
+          <Button disabled={isGeneratingTest}>
+             {isGeneratingTest ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+             {isGeneratingTest ? "جاري إنشاء الاختبار..." : "ابدأ اللعبة"}
+          </Button>
         </DialogTrigger>
         <DialogContent className="sm:max-w-lg bg-card/50 backdrop-blur-lg border-border/30" dir="ltr">
           <DialogHeader>
-            <DialogTitle>لعبة البطاقات التعليمية</DialogTitle>
+            <DialogTitle>لعبة البطاقات التعليمية ({viewedInSession}/10)</DialogTitle>
             <DialogDescription>
               انقر على أيقونة السماعة لسماع النطق. انقر على "التالي" للمتابعة.
             </DialogDescription>
