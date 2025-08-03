@@ -67,6 +67,7 @@ export function VideoPlayer() {
     <div className="space-y-4">
       <div className="aspect-video overflow-hidden rounded-lg border bg-muted">
         <video ref={videoRef} controls className="w-full h-full object-cover" playsInline>
+          <source src={encodeURI(videoPlaylist[currentVideoIndex].url)} type="video/mp4" />
           Your browser does not support the video tag.
         </video>
       </div>
