@@ -12,13 +12,14 @@ import { useToast } from "@/hooks/use-toast";
 
 type TestPaperProps = {
   testData: TestOutput;
+  onTestSubmit?: () => void;
 };
 
 type Submission = {
   [questionIndex: number]: string; // selected answer
 };
 
-export function TestPaper({ testData }: TestPaperProps) {
+export function TestPaper({ testData, onTestSubmit }: TestPaperProps) {
   const [submission, setSubmission] = React.useState<Submission>({});
   const [results, setResults] = React.useState<boolean[] | null>(null);
   const [score, setScore] = React.useState<number | null>(null);
@@ -54,6 +55,11 @@ export function TestPaper({ testData }: TestPaperProps) {
         title: "تم تقديم الاختبار!",
         description: `لقد سجلت ${newScore} من ${testData.questions.length}.`,
       });
+      
+    if (onTestSubmit) {
+        // Delay closing to let user see score
+        setTimeout(onTestSubmit, 2000);
+    }
   };
   
   const getOptionLabelClass = (questionIndex: number, option: string) => {
@@ -94,7 +100,7 @@ export function TestPaper({ testData }: TestPaperProps) {
             </CardContent>
           </Card>
         ))}
-         <CardFooter className="flex justify-between p-0">
+         <CardFooter className="flex justify-between items-center p-0 pt-4">
             {results === null ? (
                  <Button type="submit">إرسال الإجابات</Button>
             ) : (
