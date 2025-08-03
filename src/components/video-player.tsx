@@ -18,6 +18,8 @@ const videoPlaylist = [
 export function VideoPlayer() {
   const [currentVideoIndex, setCurrentVideoIndex] = React.useState(0);
   const videoRef = React.useRef<HTMLVideoElement>(null);
+  
+  const currentVideo = videoPlaylist[currentVideoIndex];
 
   const goToNextVideo = () => {
     setCurrentVideoIndex((prevIndex) => (prevIndex + 1) % videoPlaylist.length);
@@ -27,17 +29,18 @@ export function VideoPlayer() {
     setCurrentVideoIndex((prevIndex) => (prevIndex - 1 + videoPlaylist.length) % videoPlaylist.length);
   };
   
-  const currentVideoUrl = videoPlaylist[currentVideoIndex].url;
-
   React.useEffect(() => {
     if (videoRef.current) {
-        videoRef.current.src = currentVideoUrl;
         videoRef.current.load();
         videoRef.current.play().catch(error => {
-            console.error("Video play failed:", error);
+            // This error can happen if the user navigates away quickly.
+            // It's safe to ignore in most cases.
+            if (error.name !== 'AbortError') {
+              console.error("Video play failed:", error);
+            }
         });
     }
-  }, [currentVideoUrl]);
+  }, [currentVideo.url]);
 
 
   return (
@@ -49,12 +52,14 @@ export function VideoPlayer() {
           autoPlay
           className="w-full h-full object-cover" 
           playsInline
+          key={currentVideo.url} // Use key to force re-render on src change
         >
+          <source src={currentVideo.url} type="video/mp4" />
           Your browser does not support the video tag.
         </video>
       </div>
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold">{videoPlaylist[currentVideoIndex].title}</h3>
+        <h3 className="text-lg font-semibold">{currentVideo.title}</h3>
         <div className="flex gap-2">
           <Button variant="outline" size="icon" onClick={goToPreviousVideo}>
             <ChevronLeft className="h-6 w-6" />
