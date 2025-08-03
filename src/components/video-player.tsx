@@ -15,24 +15,24 @@ const videoPlaylist = [
     url: "/VEDIO/A2.mp4",
   },
   {
-    title: "Instructional Video 1",
-    url: "/VEDIO/WhatsApp Video 2025-08-03 at 02.17.36_7853a6ea.mp4",
+    title: "Lesson A3",
+    url: "/VEDIO/A3.mp4",
   },
   {
-    title: "Instructional Video 2",
-    url: "/VEDIO/WhatsApp Video 2025-08-03 at 02.17.35_e4749628.mp4",
+    title: "Lesson A4",
+    url: "/VEDIO/A4.mp4",
   },
   {
-    title: "Instructional Video 3",
-    url: "/VEDIO/WhatsApp Video 2025-08-03 at 02.17.38_9c2178cc.mp4",
+    title: "Lesson A5",
+    url: "/VEDIO/A5.mp4",
   },
   {
-    title: "Instructional Video 4",
-    url: "/VEDIO/WhatsApp Video 2025-08-03 at 02.17.38_8548cc74.mp4",
+    title: "Lesson A6",
+    url: "/VEDIO/A6.mp4",
   },
   {
-    title: "Instructional Video 5",
-    url: "/VEDIO/WhatsApp Video 2025-08-03 at 02.17.38_44227bbd.mp4",
+    title: "Lesson A7",
+    url: "/VEDIO/A7.mp4",
   },
 ];
 
