@@ -1,7 +1,8 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Gamepad2 } from "lucide-react";
+import { Gamepad2, Video } from "lucide-react";
 import { CardGame } from "@/components/card-game";
+import { VideoPlayer } from "@/components/video-player";
 
 export default function DashboardPage() {
   return (
@@ -20,6 +21,20 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <CardGame />
+          </CardContent>
+        </Card>
+         <Card className="bg-card/50 backdrop-blur-sm md:col-span-2">
+          <CardHeader>
+            <div className="flex items-center gap-4">
+              <Video className="h-8 w-8 text-accent" />
+              <div>
+                <CardTitle>تعلم الفيديو</CardTitle>
+                <CardDescription>شاهد الدروس وتتبع تقدمك.</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <VideoPlayer />
           </CardContent>
         </Card>
       </div>
