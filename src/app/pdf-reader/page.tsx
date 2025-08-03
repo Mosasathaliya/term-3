@@ -1,0 +1,116 @@
+
+"use client";
+
+import * as React from 'react';
+import { Document, Page, pdfjs } from 'react-pdf';
+import 'react-pdf/dist/Page/AnnotationLayer.css';
+import 'react-pdf/dist/Page/TextLayer.css';
+import { Button } from '@/components/ui/button';
+import { ChevronLeft, ChevronRight, Loader2, Bot } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { PageTutorChat } from '@/components/page-tutor-chat';
+
+// PDF.js worker setup
+pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+
+export default function PdfReaderPage() {
+    const [numPages, setNumPages] = React.useState<number | null>(null);
+    const [pageNumber, setPageNumber] = React.useState(1);
+    const [pageText, setPageText] = React.useState("");
+    const [isLoading, setIsLoading] = React.useState(true);
+    const [isChatOpen, setIsChatOpen] = React.useState(false);
+    const { toast } = useToast();
+
+    const pdfUrl = '/pdfs/sample-book.pdf';
+
+    function onDocumentLoadSuccess({ numPages }: { numPages: number }) {
+        setNumPages(numPages);
+        setPageNumber(1);
+        setIsLoading(false);
+    }
+
+    function onDocumentLoadError(error: Error) {
+        console.error("Failed to load PDF:", error);
+        toast({
+            variant: "destructive",
+            title: "Error loading PDF",
+            description: "Could not load the sample book. Please check the console for details.",
+        });
+        setIsLoading(false);
+    }
+    
+    async function onPageLoadSuccess(page: any) {
+        const textContent = await page.getTextContent();
+        const text = textContent.items.map((item: any) => item.str).join(' ');
+        setPageText(text);
+    }
+
+    function changePage(offset: number) {
+        setPageNumber(prevPageNumber => prevPageNumber + offset);
+    }
+
+    function previousPage() {
+        if (pageNumber > 1) {
+            changePage(-1);
+        }
+    }
+
+    function nextPage() {
+        if (numPages && pageNumber < numPages) {
+            changePage(1);
+        }
+    }
+
+    return (
+        <div className="flex flex-col-reverse md:flex-row gap-4 h-[calc(100vh-8rem)]">
+            <div className="flex-1 overflow-auto bg-muted/30 rounded-lg p-2 md:p-4">
+                <div className="relative">
+                    {isLoading && (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80 z-10">
+                            <Loader2 className="h-12 w-12 animate-spin text-accent" />
+                            <p className="mt-4 text-muted-foreground">Loading Document...</p>
+                        </div>
+                    )}
+                    <Document
+                        file={pdfUrl}
+                        onLoadSuccess={onDocumentLoadSuccess}
+                        onLoadError={onDocumentLoadError}
+                        className="flex justify-center"
+                    >
+                        <Page 
+                            pageNumber={pageNumber}
+                            onLoadSuccess={onPageLoadSuccess}
+                            renderAnnotationLayer={true} 
+                            renderTextLayer={true}
+                        />
+                    </Document>
+                </div>
+            </div>
+
+            {isChatOpen && (
+                <div className="w-full md:w-96 flex flex-col h-full bg-card border rounded-lg">
+                    <PageTutorChat pageContent={pageText} />
+                </div>
+            )}
+
+            {/* Navigation and Chat Toggle Controls */}
+            <div className="fixed bottom-24 right-4 z-50 flex flex-col items-end gap-2">
+                 <div className="bg-card p-2 rounded-full shadow-lg flex items-center gap-2">
+                    <Button onClick={previousPage} disabled={pageNumber <= 1} size="icon">
+                        <ChevronLeft className="h-6 w-6" />
+                    </Button>
+                    <span className="text-lg font-bold text-center w-20">
+                        Page {pageNumber} of {numPages || '--'}
+                    </span>
+                    <Button onClick={nextPage} disabled={!numPages || pageNumber >= numPages} size="icon">
+                        <ChevronRight className="h-6 w-6" />
+                    </Button>
+                </div>
+                <Button onClick={() => setIsChatOpen(!isChatOpen)} className="rounded-full w-16 h-16 shadow-lg">
+                    <Bot className="h-8 w-8" />
+                    <span className="sr-only">Toggle AI Tutor</span>
+                </Button>
+            </div>
+        </div>
+    );
+}

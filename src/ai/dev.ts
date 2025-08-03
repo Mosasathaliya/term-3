@@ -12,5 +12,6 @@ import './flows/mistake-explanation-flow';
 import './flows/mistake-tutor-flow';
 import './flows/translate-flow';
 import './flows/lesson-details-flow';
+import './flows/page-tutor-flow';
 
     
