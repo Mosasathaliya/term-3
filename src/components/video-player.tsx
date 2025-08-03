@@ -49,11 +49,16 @@ export function VideoPlayer() {
   };
   
   React.useEffect(() => {
-    videoRef.current?.load();
-    videoRef.current?.play().catch(error => {
-        console.error("Video autoplay was prevented:", error);
-        // Autoplay was prevented, which is common. User will have to click play.
-    });
+    const video = videoRef.current;
+    if (video) {
+        video.src = encodeURI(videoPlaylist[currentVideoIndex].url);
+        video.load();
+        video.play().catch(error => {
+            if (error.name !== 'AbortError') {
+                console.error("Video autoplay was prevented:", error);
+            }
+        });
+    }
   }, [currentVideoIndex]);
 
   const currentVideo = videoPlaylist[currentVideoIndex];
@@ -61,8 +66,7 @@ export function VideoPlayer() {
   return (
     <div className="space-y-4">
       <div className="aspect-video overflow-hidden rounded-lg border bg-muted">
-        <video ref={videoRef} controls className="w-full h-full object-cover" key={currentVideo.url} playsInline>
-          <source src={encodeURI(currentVideo.url)} type="video/mp4" />
+        <video ref={videoRef} controls className="w-full h-full object-cover" playsInline>
           Your browser does not support the video tag.
         </video>
       </div>
