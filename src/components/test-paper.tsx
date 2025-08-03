@@ -4,112 +4,147 @@
 import * as React from "react";
 import { TestOutput } from "@/ai/flows/test-flow";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { useToast } from "@/hooks/use-toast";
+import { motion, AnimatePresence } from "framer-motion";
+import { CheckCircle2, XCircle, Trophy } from "lucide-react";
 
 type TestPaperProps = {
   testData: TestOutput;
   onTestSubmit?: () => void;
 };
 
-type Submission = {
-  [questionIndex: number]: string; // selected answer
-};
-
 export function TestPaper({ testData, onTestSubmit }: TestPaperProps) {
-  const [submission, setSubmission] = React.useState<Submission>({});
-  const [results, setResults] = React.useState<boolean[] | null>(null);
-  const [score, setScore] = React.useState<number | null>(null);
-  const { toast } = useToast();
+  const [currentQuestionIndex, setCurrentQuestionIndex] = React.useState(0);
+  const [selectedAnswer, setSelectedAnswer] = React.useState<string | null>(null);
+  const [answerStatus, setAnswerStatus] = React.useState<"correct" | "incorrect" | null>(null);
+  const [score, setScore] = React.useState(0);
+  const [isFinished, setIsFinished] = React.useState(false);
 
-  const handleSelectionChange = (questionIndex: number, selectedOption: string) => {
-    setSubmission({
-      ...submission,
-      [questionIndex]: selectedOption,
-    });
-  };
+  const currentQuestion = testData.questions[currentQuestionIndex];
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (Object.keys(submission).length !== testData.questions.length) {
-       toast({
-        variant: "destructive",
-        title: "خطأ",
-        description: "الرجاء الإجابة على جميع الأسئلة قبل الإرسال.",
-      });
-      return;
+  const handleAnswerSelect = (option: string) => {
+    if (answerStatus) return; // Don't allow changing answer after submission
+
+    setSelectedAnswer(option);
+    const isCorrect = option === currentQuestion.correctAnswer;
+
+    if (isCorrect) {
+      setScore(score + 1);
+      setAnswerStatus("correct");
+    } else {
+      setAnswerStatus("incorrect");
     }
 
-    const newResults = testData.questions.map((q, index) => {
-      return submission[index] === q.correctAnswer;
-    });
-    setResults(newResults);
-
-    const newScore = newResults.filter(Boolean).length;
-    setScore(newScore);
-
-     toast({
-        title: "تم تقديم الاختبار!",
-        description: `لقد سجلت ${newScore} من ${testData.questions.length}.`,
-      });
-      
-    if (onTestSubmit) {
-        // Delay closing to let user see score
-        setTimeout(onTestSubmit, 2000);
-    }
+    // Move to the next question or finish the test after a short delay
+    setTimeout(() => {
+      if (currentQuestionIndex < testData.questions.length - 1) {
+        setCurrentQuestionIndex(currentQuestionIndex + 1);
+        setSelectedAnswer(null);
+        setAnswerStatus(null);
+      } else {
+        setIsFinished(true);
+      }
+    }, 1500); // 1.5-second delay to show feedback
   };
+
+  if (isFinished) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="text-center p-6"
+      >
+        <Trophy className="h-16 w-16 mx-auto text-yellow-400" />
+        <h2 className="text-2xl font-bold mt-4">اكتمل الاختبار!</h2>
+        <p className="text-muted-foreground text-lg mt-2">
+          نتيجتك النهائية هي
+        </p>
+        <p className="text-4xl font-bold text-accent my-4">
+          {score} / {testData.questions.length}
+        </p>
+        <Button onClick={onTestSubmit}>
+          إغلاق
+        </Button>
+      </motion.div>
+    );
+  }
   
-  const getOptionLabelClass = (questionIndex: number, option: string) => {
-      if (!results) return "";
-      const question = testData.questions[questionIndex];
-      const isCorrect = option === question.correctAnswer;
-      const isSelected = submission[questionIndex] === option;
-
-      if (isCorrect) return "text-green-500 font-bold";
-      if (isSelected && !isCorrect) return "text-red-500 line-through";
-      return "";
-  };
-
+  const getOptionLabelClass = (option: string) => {
+      if (!answerStatus || selectedAnswer !== option) return "";
+      return answerStatus === 'correct' ? "text-green-500" : "text-red-500";
+  }
+  
+  const getOptionIndicator = (option: string) => {
+    if (!answerStatus || selectedAnswer !== option) return null;
+    if (answerStatus === 'correct') {
+      return <CheckCircle2 className="h-5 w-5 text-green-500" />;
+    }
+    if (answerStatus === 'incorrect') {
+      return <XCircle className="h-5 w-5 text-red-500" />;
+    }
+    return null;
+  }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <div className="space-y-6">
-        {testData.questions.map((q, index) => (
-          <Card key={index} className="bg-background/30 p-4">
-            <CardContent className="p-0">
-              <p className="font-semibold mb-4">
-                {index + 1}. {q.question}
+    <div className="p-2" style={{minHeight: '350px'}}>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={currentQuestionIndex}
+          initial={{ opacity: 0, x: 50 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -50 }}
+          transition={{ duration: 0.3 }}
+        >
+          <Card className="bg-transparent border-0 shadow-none">
+            <CardHeader>
+              <CardTitle className="text-lg text-muted-foreground">
+                السؤال {currentQuestionIndex + 1} من {testData.questions.length}
+              </CardTitle>
+              <p className="font-semibold text-xl pt-2" style={{minHeight: '60px'}}>
+                {currentQuestion.question}
               </p>
+            </CardHeader>
+            <CardContent>
               <RadioGroup
-                value={submission[index]}
-                onValueChange={(value) => handleSelectionChange(index, value)}
-                disabled={!!results}
+                value={selectedAnswer ?? ""}
+                onValueChange={handleAnswerSelect}
+                disabled={!!answerStatus}
+                className="space-y-3"
               >
-                {q.options.map((option, optionIndex) => (
-                  <div key={optionIndex} className="flex items-center space-x-2 rtl:space-x-reverse">
-                    <RadioGroupItem value={option} id={`q${index}-o${optionIndex}`} />
-                    <Label htmlFor={`q${index}-o${optionIndex}`} className={cn("cursor-pointer", getOptionLabelClass(index, option))}>
-                      {option}
+                {currentQuestion.options.map((option, optionIndex) => (
+                   <motion.div
+                    key={optionIndex}
+                    initial={answerStatus === 'incorrect' && selectedAnswer === option ? {x:0} : {}}
+                    animate={answerStatus === 'incorrect' && selectedAnswer === option ? {x: [-5, 5, -5, 5, 0]} : {}}
+                    transition={answerStatus === 'incorrect' && selectedAnswer === option ? {duration: 0.5} : {}}
+                   >
+                    <Label
+                        htmlFor={`q${currentQuestionIndex}-o${optionIndex}`}
+                        className={cn(
+                        "flex items-center justify-between w-full p-4 rounded-lg border-2 cursor-pointer transition-colors",
+                        "border-border hover:border-accent",
+                        selectedAnswer === option && "border-accent",
+                        answerStatus === 'correct' && selectedAnswer === option && "border-green-500 bg-green-500/10",
+                        answerStatus === 'incorrect' && selectedAnswer === option && "border-red-500 bg-red-500/10",
+                        answerStatus && selectedAnswer !== option && "opacity-50"
+                        )}
+                    >
+                        <span className={cn("font-medium", getOptionLabelClass(option))}>{option}</span>
+                        <div className="flex items-center gap-2">
+                            {getOptionIndicator(option)}
+                            <RadioGroupItem value={option} id={`q${currentQuestionIndex}-o${optionIndex}`} className="sr-only"/>
+                        </div>
                     </Label>
-                  </div>
+                   </motion.div>
                 ))}
               </RadioGroup>
             </CardContent>
           </Card>
-        ))}
-         <CardFooter className="flex justify-between items-center p-0 pt-4">
-            {results === null ? (
-                 <Button type="submit">إرسال الإجابات</Button>
-            ) : (
-                <div className="text-2xl font-bold text-accent">
-                    النتيجة: {score} / {testData.questions.length}
-                </div>
-            )}
-        </CardFooter>
-      </div>
-    </form>
+        </motion.div>
+      </AnimatePresence>
+    </div>
   );
 }
