@@ -3,7 +3,7 @@
 
 import * as React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Gamepad2, Video, FileText } from "lucide-react";
+import { Gamepad2, Video, FileText, BookHeart } from "lucide-react";
 import { CardGame, Word } from "@/components/card-game";
 import { VideoPlayer } from "@/components/video-player";
 import { TestPaper } from "@/components/test-paper";
@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { StoryMotivationGame } from "@/components/story-motivation-game";
 
 export default function DashboardPage() {
   const [testPapers, setTestPapers] = React.useState<TestOutput[]>([]);
@@ -49,9 +50,9 @@ export default function DashboardPage() {
   const openTest = (test: TestOutput) => {
     setSelectedTest(test);
     setIsTestTakerOpen(true);
+    setIsTestListOpen(false); // Close the list when a test is opened
   };
   
-  // When a test is finished, close both dialogs
   const handleTestSubmit = () => {
     setIsTestTakerOpen(false);
     // Optional: could remove the completed test from the list here
@@ -61,6 +62,24 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold tracking-tight text-center">لوحة التحكم</h1>
+
+      {/* Story Motivation Game */}
+       <Card className="bg-card/50 backdrop-blur-sm">
+          <CardHeader>
+            <div className="flex items-center gap-4">
+              <BookHeart className="h-8 w-8 text-accent" />
+              <div>
+                <CardTitle>لعبة القصة التحفيزية</CardTitle>
+                <CardDescription>
+                    عزز فهمك للقواعد من خلال قصة تفاعلية.
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <StoryMotivationGame />
+          </CardContent>
+        </Card>
 
       {/* Test Papers Box */}
       <Dialog open={isTestListOpen} onOpenChange={setIsTestListOpen}>
