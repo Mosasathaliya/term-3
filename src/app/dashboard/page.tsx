@@ -9,25 +9,25 @@ import { VideoPlayer } from "@/components/video-player";
 import { TestPaper } from "@/components/test-paper";
 import { generateTest, TestOutput } from "@/ai/flows/test-flow";
 import { useToast } from "@/hooks/use-toast";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 export default function DashboardPage() {
-  const [testData, setTestData] = React.useState<TestOutput | null>(null);
+  const [testPapers, setTestPapers] = React.useState<TestOutput[]>([]);
   const [isGeneratingTest, setIsGeneratingTest] = React.useState(false);
   const { toast } = useToast();
 
   const handleGenerateTest = async (words: Word[]) => {
     setIsGeneratingTest(true);
-    setTestData(null);
     toast({
         title: "جاري إنشاء الاختبار...",
         description: "سيظهر اختبارك الجديد هنا قريبا.",
     });
     try {
       const result = await generateTest({ words });
-      setTestData(result);
+      setTestPapers(prevTestPapers => [...prevTestPapers, result]);
       toast({
         title: "الاختبار جاهز!",
-        description: "تم إنشاء اختبارك. حظا سعيدا!",
+        description: "تمت إضافة اختبار جديد إلى أوراق الاختبار الخاصة بك.",
       });
     } catch (error) {
       console.error("Test generation failed:", error);
@@ -60,19 +60,28 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
         
-        {testData && (
+        {testPapers.length > 0 && (
           <Card className="bg-card/50 backdrop-blur-sm lg:col-span-2">
             <CardHeader>
               <div className="flex items-center gap-4">
                 <FileText className="h-8 w-8 text-accent" />
                 <div>
-                  <CardTitle>ورقة الاختبار</CardTitle>
-                  <CardDescription>اختبر معرفتك بالكلمات العشر الأخيرة التي درستها.</CardDescription>
+                  <CardTitle>أوراق الاختبار</CardTitle>
+                  <CardDescription>اختبر معرفتك بالكلمات التي درستها. يتم حفظ الاختبارات هنا.</CardDescription>
                 </div>
               </div>
             </CardHeader>
             <CardContent>
-                <TestPaper testData={testData} />
+                <Accordion type="single" collapsible className="w-full">
+                    {testPapers.map((testData, index) => (
+                        <AccordionItem value={`item-${index}`} key={index}>
+                            <AccordionTrigger>الاختبار {index + 1}</AccordionTrigger>
+                            <AccordionContent>
+                                <TestPaper testData={testData} />
+                            </AccordionContent>
+                        </AccordionItem>
+                    ))}
+                </Accordion>
             </CardContent>
           </Card>
         )}
