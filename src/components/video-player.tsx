@@ -17,6 +17,7 @@ const videoPlaylist = [
 
 export function VideoPlayer() {
   const [currentVideoIndex, setCurrentVideoIndex] = React.useState(0);
+  const videoRef = React.useRef<HTMLVideoElement>(null);
 
   const goToNextVideo = () => {
     setCurrentVideoIndex((prevIndex) => (prevIndex + 1) % videoPlaylist.length);
@@ -25,20 +26,30 @@ export function VideoPlayer() {
   const goToPreviousVideo = () => {
     setCurrentVideoIndex((prevIndex) => (prevIndex - 1 + videoPlaylist.length) % videoPlaylist.length);
   };
-
+  
   const currentVideo = videoPlaylist[currentVideoIndex];
+
+  React.useEffect(() => {
+    if (videoRef.current) {
+        videoRef.current.load();
+        videoRef.current.play().catch(error => {
+            console.error("Video play failed:", error);
+        });
+    }
+  }, [currentVideoIndex]);
+
 
   return (
     <div className="space-y-4">
       <div className="aspect-video overflow-hidden rounded-lg border bg-muted">
         <video 
-          key={currentVideo.url} 
+          ref={videoRef}
           controls 
           autoPlay
           className="w-full h-full object-cover" 
           playsInline
+          src={currentVideo.url}
         >
-          <source src={currentVideo.url} type="video/mp4" />
           Your browser does not support the video tag.
         </video>
       </div>
