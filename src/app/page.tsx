@@ -6,19 +6,22 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BookOpen } from "lucide-react";
 
-// The complete curriculum data from the original HTML file.
+// The complete curriculum data with Arabic translations.
 const curriculumData = [
     {
         "module": "1",
         "title": "Advanced Grammar & Stylistic Precision",
+        "titleAr": "القواعد المتقدمة والدقة الأسلوبية",
         "units": [
             {
                 "unit": "1.1",
                 "title": "Complex Syntax",
+                "titleAr": "بناء الجملة المعقدة",
                 "lessons": [
                     {
                         "code": "1.1.1",
                         "topic": "Subjunctive Mood",
+                        "topicAr": "صيغة الشرط",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Use subjunctive in formal demands",
@@ -32,6 +35,7 @@ const curriculumData = [
                     {
                         "code": "1.1.2",
                         "topic": "Inversion",
+                        "topicAr": "القلب",
                         "level": "C2",
                         "duration": "90 mins",
                         "objective": "Emphasize with negative adverbs",
@@ -45,6 +49,7 @@ const curriculumData = [
                     {
                         "code": "1.1.3",
                         "topic": "Ellipsis",
+                        "topicAr": "الحذف",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Omit redundant words",
@@ -60,10 +65,12 @@ const curriculumData = [
             {
                 "unit": "1.2",
                 "title": "Nuanced Tenses",
+                "titleAr": "الأزمنة الدقيقة",
                 "lessons": [
                     {
                         "code": "1.2.1",
                         "topic": "Future Perfect Continuous",
+                        "topicAr": "المستقبل التام المستمر",
                         "level": "C2",
                         "duration": "90 mins",
                         "objective": "Project ongoing future actions",
@@ -76,6 +83,7 @@ const curriculumData = [
                     {
                         "code": "1.2.2",
                         "topic": "Past Modals",
+                        "topicAr": "أفعال المودال في الماضي",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Speculate about past events",
@@ -88,6 +96,7 @@ const curriculumData = [
                     {
                         "code": "1.2.3",
                         "topic": "Narrative Tenses",
+                        "topicAr": "أزمنة السرد",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Create stylistic tense shifts",
@@ -102,10 +111,12 @@ const curriculumData = [
             {
                 "unit": "1.3",
                 "title": "Advanced Punctuation",
+                "titleAr": "علامات الترقيم المتقدمة",
                 "lessons": [
                     {
                         "code": "1.3.1",
                         "topic": "Semicolons vs. Em-Dashes",
+                        "topicAr": "الفاصلة المنقوطة مقابل الشرطة المطولة",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Master advanced punctuation",
@@ -118,6 +129,7 @@ const curriculumData = [
                     {
                         "code": "1.3.2",
                         "topic": "Brackets for Asides",
+                        "topicAr": "الأقواس للمعلومات الجانبية",
                         "level": "B2",
                         "duration": "90 mins",
                         "objective": "Insert non-essential information",
@@ -130,6 +142,7 @@ const curriculumData = [
                     {
                         "code": "1.3.3",
                         "topic": "Avoiding Comma Splices",
+                        "topicAr": "تجنب لصق الجمل بالفاصلة",
                         "level": "B2",
                         "duration": "90 mins",
                         "objective": "Fix fused sentences",
@@ -146,14 +159,17 @@ const curriculumData = [
     {
         "module": "2",
         "title": "Academic & Professional Writing",
+        "titleAr": "الكتابة الأكاديمية والمهنية",
         "units": [
             {
                 "unit": "2.1",
                 "title": "Research Writing",
+                "titleAr": "كتابة البحث",
                 "lessons": [
                     {
                         "code": "2.1.1",
                         "topic": "Thesis Crafting",
+                        "topicAr": "صياغة الأطروحة",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Formulate debatable claims",
@@ -166,6 +182,7 @@ const curriculumData = [
                     {
                         "code": "2.1.2",
                         "topic": "Source Synthesis",
+                        "topicAr": "تركيب المصادر",
                         "level": "C2",
                         "duration": "90 mins",
                         "objective": "Integrate multiple sources",
@@ -178,6 +195,7 @@ const curriculumData = [
                     {
                         "code": "2.1.3",
                         "topic": "APA/MLA Formatting",
+                        "topicAr": "تنسيق APA/MLA",
                         "level": "B2",
                         "duration": "90 mins",
                         "objective": "Master citation systems",
@@ -192,10 +210,12 @@ const curriculumData = [
             {
                 "unit": "2.2",
                 "title": "Business Communication",
+                "titleAr": "التواصل التجاري",
                 "lessons": [
                     {
                         "code": "2.2.1",
                         "topic": "Executive Summaries",
+                        "topicAr": "الملخصات التنفيذية",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Condense complex reports",
@@ -208,6 +228,7 @@ const curriculumData = [
                     {
                         "code": "2.2.2",
                         "topic": "Persuasive Proposals",
+                        "topicAr": "المقترحات المقنعة",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Craft compelling business cases",
@@ -220,6 +241,7 @@ const curriculumData = [
                     {
                         "code": "2.2.3",
                         "topic": "Cross-Cultural Emails",
+                        "topicAr": "رسائل البريد الإلكتروني عبر الثقافات",
                         "level": "C2",
                         "duration": "90 mins",
                         "objective": "Navigate global communication",
@@ -234,10 +256,12 @@ const curriculumData = [
             {
                 "unit": "2.3",
                 "title": "Creative Writing",
+                "titleAr": "الكتابة الإبداعية",
                 "lessons": [
                     {
                         "code": "2.3.1",
                         "topic": "Flash Fiction",
+                        "topicAr": "القصص الومضية",
                         "level": "B2",
                         "duration": "90 mins",
                         "objective": "Write concise narratives",
@@ -250,6 +274,7 @@ const curriculumData = [
                     {
                         "code": "2.3.2",
                         "topic": "Poetic Meter",
+                        "topicAr": "الوزن الشعري",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Master verse structures",
@@ -262,6 +287,7 @@ const curriculumData = [
                     {
                         "code": "2.3.3",
                         "topic": "Stylistic Analysis",
+                        "topicAr": "التحليل الأسلوبي",
                         "level": "C2",
                         "duration": "90 mins",
                         "objective": "Mimic canonical voices",
@@ -278,14 +304,17 @@ const curriculumData = [
     {
         "module": "11",
         "title": "AI-Powered Writing Enhancement",
+        "titleAr": "تحسين الكتابة المدعوم بالذكاء الاصطناعي",
         "units": [
             {
                 "unit": "11.1",
                 "title": "Academic Writing",
+                "titleAr": "الكتابة الأكاديمية",
                 "lessons": [
                     {
                         "code": "11.1.1",
                         "topic": "AI-Assisted Research",
+                        "topicAr": "البحث بمساعدة الذكاء الاصطناعي",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Draft literature reviews with AI",
@@ -298,6 +327,7 @@ const curriculumData = [
                     {
                         "code": "11.1.2",
                         "topic": "Citation Synthesis",
+                        "topicAr": "تركيب الاقتباسات",
                         "level": "C2",
                         "duration": "90 mins",
                         "objective": "Integrate sources efficiently",
@@ -310,6 +340,7 @@ const curriculumData = [
                     {
                         "code": "11.1.3",
                         "topic": "Plagiarism Prevention",
+                        "topicAr": "منع الانتحال",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Maintain academic integrity",
@@ -324,10 +355,12 @@ const curriculumData = [
             {
                 "unit": "11.2",
                 "title": "Creative Writing",
+                "titleAr": "الكتابة الإبداعية",
                 "lessons": [
                     {
                         "code": "11.2.1",
                         "topic": "AI Story Generation",
+                        "topicAr": "إنشاء القصص بالذكاء الاصطناعي",
                         "level": "B2",
                         "duration": "90 mins",
                         "objective": "Co-create narratives with AI",
@@ -340,6 +373,7 @@ const curriculumData = [
                     {
                         "code": "11.2.2",
                         "topic": "Voice Consistency",
+                        "topicAr": "اتساق الصوت",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Maintain human authorship",
@@ -352,6 +386,7 @@ const curriculumData = [
                     {
                         "code": "11.2.3",
                         "topic": "Genre Adaptation",
+                        "topicAr": "تكيف الأنواع",
                         "level": "C2",
                         "duration": "90 mins",
                         "objective": "Shift between creative forms",
@@ -366,10 +401,12 @@ const curriculumData = [
             {
                 "unit": "11.3",
                 "title": "Business Writing",
+                "titleAr": "كتابة الأعمال",
                 "lessons": [
                     {
                         "code": "11.3.1",
                         "topic": "Copy Optimization",
+                        "topicAr": "تحسين النسخ",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Create persuasive marketing copy",
@@ -382,6 +419,7 @@ const curriculumData = [
                     {
                         "code": "11.3.2",
                         "topic": "Report Automation",
+                        "topicAr": "أتمتة التقارير",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Generate business reports",
@@ -394,6 +432,7 @@ const curriculumData = [
                     {
                         "code": "11.3.3",
                         "topic": "Cross-Cultural Adaptation",
+                        "topicAr": "التكيف عبر الثقافات",
                         "level": "C2",
                         "duration": "90 mins",
                         "objective": "Localize business communications",
@@ -410,14 +449,17 @@ const curriculumData = [
     {
         "module": "14",
         "title": "Ethical AI Communication",
+        "titleAr": "التواصل الأخلاقي للذكاء الاصطناعي",
         "units": [
             {
                 "unit": "14.1",
                 "title": "Bias Mitigation",
+                "titleAr": "تخفيف التحيز",
                 "lessons": [
                     {
                         "code": "14.1.1",
                         "topic": "Algorithmic Auditing",
+                        "topicAr": "التدقيق الخوارزمي",
                         "level": "C2",
                         "duration": "90 mins",
                         "objective": "Detect bias in AI outputs",
@@ -430,6 +472,7 @@ const curriculumData = [
                     {
                         "code": "14.1.2",
                         "topic": "Stereotype Detection",
+                        "topicAr": "كشف الصور النمطية",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Identify harmful stereotypes",
@@ -442,6 +485,7 @@ const curriculumData = [
                     {
                         "code": "14.1.3",
                         "topic": "Impact Framing",
+                        "topicAr": "تأطير التأثير",
                         "level": "C2",
                         "duration": "90 mins",
                         "objective": "Communicate bias implications",
@@ -456,10 +500,12 @@ const curriculumData = [
             {
                 "unit": "14.2",
                 "title": "Transparency & Explainability",
+                "titleAr": "الشفافية والقابلية للتفسير",
                 "lessons": [
                     {
                         "code": "14.2.1",
                         "topic": "XAI Communication",
+                        "topicAr": "التواصل القابل للتفسير (XAI)",
                         "level": "C2",
                         "duration": "90 mins",
                         "objective": "Explain AI decisions clearly",
@@ -472,6 +518,7 @@ const curriculumData = [
                     {
                         "code": "14.2.2",
                         "topic": "Uncertainty Expression",
+                        "topicAr": "التعبير عن عدم اليقين",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Communicate confidence levels",
@@ -484,6 +531,7 @@ const curriculumData = [
                     {
                         "code": "14.2.3",
                         "topic": "Ethical Disclaimers",
+                        "topicAr": "إخلاء المسؤولية الأخلاقي",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Include responsible disclosures",
@@ -498,10 +546,12 @@ const curriculumData = [
             {
                 "unit": "14.3",
                 "title": "AI Diplomacy & Policy",
+                "titleAr": "دبلوماسية وسياسة الذكاء الاصطناعي",
                 "lessons": [
                     {
                         "code": "14.3.1",
                         "topic": "Diplomatic Negotiation",
+                        "topicAr": "التفاوض الدبلوماسي",
                         "level": "C2",
                         "duration": "90 mins",
                         "objective": "Advocate for AI governance",
@@ -514,6 +564,7 @@ const curriculumData = [
                     {
                         "code": "14.3.2",
                         "topic": "Treaty Drafting",
+                        "topicAr": "صياغة المعاهدات",
                         "level": "C2",
                         "duration": "90 mins",
                         "objective": "Create binding agreements",
@@ -526,6 +577,7 @@ const curriculumData = [
                     {
                         "code": "14.3.3",
                         "topic": "Cross-Cultural Advocacy",
+                        "topicAr": "الدعوة عبر الثقافات",
                         "level": "C2",
                         "duration": "90 mins",
                         "objective": "Promote global AI ethics",
@@ -542,14 +594,17 @@ const curriculumData = [
     {
         "module": "15",
         "title": "AI Content Entrepreneurship",
+        "titleAr": "ريادة محتوى الذكاء الاصطناعي",
         "units": [
             {
                 "unit": "15.1",
                 "title": "Venture Pitching",
+                "titleAr": "عرض المشاريع",
                 "lessons": [
                     {
                         "code": "15.1.1",
                         "topic": "Investor Persuasion",
+                        "topicAr": "إقناع المستثمرين",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Craft compelling pitches",
@@ -562,6 +617,7 @@ const curriculumData = [
                     {
                         "code": "15.1.2",
                         "topic": "Metric Storytelling",
+                        "topicAr": "سرد القصص بالمقاييس",
                         "level": "C2",
                         "duration": "90 mins",
                         "objective": "Present data effectively",
@@ -574,6 +630,7 @@ const curriculumData = [
                     {
                         "code": "15.1.3",
                         "topic": "Q&A Preparation",
+                        "topicAr": "التحضير للأسئلة والأجوبة",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Handle investor questions",
@@ -588,10 +645,12 @@ const curriculumData = [
             {
                 "unit": "15.2",
                 "title": "UX Writing",
+                "titleAr": "كتابة تجربة المستخدم",
                 "lessons": [
                     {
                         "code": "15.2.1",
                         "topic": "Microcopy Optimization",
+                        "topicAr": "تحسين النسخ المصغر",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Write effective UI text",
@@ -604,6 +663,7 @@ const curriculumData = [
                     {
                         "code": "15.2.2",
                         "topic": "Cultural Adaptation",
+                        "topicAr": "التكيف الثقافي",
                         "level": "C2",
                         "duration": "90 mins",
                         "objective": "Localize user interfaces",
@@ -616,6 +676,7 @@ const curriculumData = [
                     {
                         "code": "15.2.3",
                         "topic": "SEO Content Hierarchy",
+                        "topicAr": "هرمية محتوى SEO",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Structure content for search",
@@ -630,10 +691,12 @@ const curriculumData = [
             {
                 "unit": "15.3",
                 "title": "Social Media Strategy",
+                "titleAr": "استراتيجية وسائل التواصل الاجتماعي",
                 "lessons": [
                     {
                         "code": "15.3.1",
                         "topic": "Viral Scriptwriting",
+                        "topicAr": "كتابة السيناريوهات سريعة الانتشار",
                         "level": "C1",
                         "duration": "90 mins",
                         "objective": "Craft algorithm-optimized hooks",
@@ -646,6 +709,7 @@ const curriculumData = [
                     {
                         "code": "15.3.2",
                         "topic": "Thumbnail Psychology",
+                        "topicAr": "سيكولوجية الصور المصغرة",
                         "level": "B2",
                         "duration": "90 mins",
                         "objective": "Design engaging visuals",
@@ -658,6 +722,7 @@ const curriculumData = [
                     {
                         "code": "15.3.3",
                         "topic": "Analytics Parsing",
+                        "topicAr": "تحليل البيانات التحليلية",
                         "level": "C2",
                         "duration": "90 mins",
                         "objective": "Optimize content performance",
@@ -673,10 +738,10 @@ const curriculumData = [
     }
 ];
 
-
 type Lesson = {
   code: string;
   topic: string;
+  topicAr: string;
   level: string;
   duration: string;
   objective: string;
@@ -691,12 +756,14 @@ type Lesson = {
 type Unit = {
   unit: string;
   title: string;
+  titleAr: string;
   lessons: Lesson[];
 };
 
 type Module = {
   module: string;
   title: string;
+  titleAr: string;
   units: Unit[];
 };
 
@@ -725,16 +792,25 @@ export default function LearnPage() {
                 <div className="space-y-8">
                     {curriculumData.map(module => (
                         <div key={module.module} className="space-y-6">
-                            <h2 className="text-2xl font-bold tracking-tight text-accent border-b pb-2">الوحدة {module.module}: {module.title}</h2>
+                            <h2 className="text-2xl font-bold tracking-tight text-accent border-b pb-2">
+                               الوحدة {module.module}: <span className="text-white">{module.title}</span>
+                               <span className="block text-lg text-muted-foreground font-normal">{module.titleAr}</span>
+                            </h2>
                             {module.units.map(unit => (
                                 <div key={unit.unit} className="space-y-4 ml-4 md:ml-6">
-                                     <h3 className="text-xl font-bold tracking-tight">القسم {unit.unit}: {unit.title}</h3>
+                                     <h3 className="text-xl font-bold tracking-tight">
+                                        القسم {unit.unit}: {unit.title}
+                                        <span className="block text-base text-muted-foreground font-normal">{unit.titleAr}</span>
+                                     </h3>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     {unit.lessons.map(lesson => (
                                         <Card key={lesson.code} className="bg-card/50 backdrop-blur-sm">
                                             <CardHeader>
                                                 <div className="flex justify-between items-start">
-                                                    <CardTitle className="text-lg">{lesson.topic}</CardTitle>
+                                                    <div>
+                                                        <CardTitle className="text-lg">{lesson.topic}</CardTitle>
+                                                        <p className="text-sm text-muted-foreground">{lesson.topicAr}</p>
+                                                    </div>
                                                     <Badge variant={getLevelVariant(lesson.level)}>{lesson.level}</Badge>
                                                 </div>
                                             </CardHeader>
@@ -769,3 +845,5 @@ export default function LearnPage() {
         </div>
     );
 }
+
+    
