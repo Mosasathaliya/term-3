@@ -116,7 +116,7 @@ export default function PdfReaderPage() {
 
             {/* Navigation and Chat Toggle Controls */}
             <div className="fixed bottom-24 right-4 z-50 flex flex-col items-end gap-2">
-                 {!pdfError && (
+                 {!pdfError && !isLoading && (
                     <div className="bg-card p-2 rounded-full shadow-lg flex items-center gap-2">
                         <Button onClick={previousPage} disabled={pageNumber <= 1} size="icon">
                             <ChevronLeft className="h-6 w-6" />
