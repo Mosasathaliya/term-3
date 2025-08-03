@@ -11,6 +11,10 @@ import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import wav from 'wav';
 
+// Simple in-memory cache
+const definitionCache = new Map<string, DefinitionDataOutput>();
+
+
 // Zod schemas for input and output validation
 const DefinitionDataInputSchema = z.object({
   englishDefinition: z.string().describe('The English definition to process.'),
@@ -25,7 +29,13 @@ export type DefinitionDataOutput = z.infer<typeof DefinitionDataOutputSchema>;
 
 // Exported wrapper function to be called from the client
 export async function getDefinitionData(input: DefinitionDataInput): Promise<DefinitionDataOutput> {
-  return definitionDataFlow(input);
+  const cacheKey = `definition-${input.englishDefinition}`;
+  if (definitionCache.has(cacheKey)) {
+    return definitionCache.get(cacheKey)!;
+  }
+  const result = await definitionDataFlow(input);
+  definitionCache.set(cacheKey, result);
+  return result;
 }
 
 // Helper function to convert PCM buffer to WAV data URI

@@ -11,6 +11,9 @@ import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import wav from 'wav';
 
+// Simple in-memory cache
+const termCache = new Map<string, TermDataOutput>();
+
 // Zod schemas for input and output validation
 const TermDataInputSchema = z.object({
   englishTerm: z.string().describe('The English term to process.'),
@@ -25,7 +28,13 @@ export type TermDataOutput = z.infer<typeof TermDataOutputSchema>;
 
 // Exported wrapper function to be called from the client
 export async function getTermData(input: TermDataInput): Promise<TermDataOutput> {
-  return termDataFlow(input);
+  const cacheKey = `term-${input.englishTerm}`;
+  if (termCache.has(cacheKey)) {
+    return termCache.get(cacheKey)!;
+  }
+  const result = await termDataFlow(input);
+  termCache.set(cacheKey, result);
+  return result;
 }
 
 // Helper function to convert PCM buffer to WAV data URI

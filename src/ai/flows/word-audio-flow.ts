@@ -11,6 +11,9 @@ import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 import wav from 'wav';
 
+// Simple in-memory cache
+const audioCache = new Map<string, string>();
+
 // Zod schemas for input and output validation
 const WordAudioInputSchema = z.object({
   word: z.string().describe('The English word to pronounce.'),
@@ -24,7 +27,13 @@ export type WordAudioOutput = z.infer<typeof WordAudioOutputSchema>;
 
 // Exported wrapper function to be called from the client
 export async function getWordAudio(input: WordAudioInput): Promise<WordAudioOutput> {
-  return wordAudioFlow(input);
+  const cacheKey = `word-${input.word}`;
+  if (audioCache.has(cacheKey)) {
+    return { audioUri: audioCache.get(cacheKey)! };
+  }
+  const result = await wordAudioFlow(input);
+  audioCache.set(cacheKey, result.audioUri);
+  return result;
 }
 
 // Helper function to convert PCM buffer to WAV data URI
