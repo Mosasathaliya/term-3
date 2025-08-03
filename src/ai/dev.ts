@@ -1,3 +1,4 @@
+
 // Flows will be imported for their side effects in this file.
 import './flows/certificate-flow';
 import './flows/term-flow';
@@ -10,3 +11,6 @@ import './flows/lesson-test-flow';
 import './flows/mistake-explanation-flow';
 import './flows/mistake-tutor-flow';
 import './flows/translate-flow';
+import './flows/lesson-details-flow';
+
+    

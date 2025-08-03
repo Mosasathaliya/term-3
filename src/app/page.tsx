@@ -2,9 +2,21 @@
 "use client";
 
 import * as React from "react";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookOpen } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { BookOpen, Loader2, Sparkles, Languages, CheckCircle } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import Image from "next/image";
+import { useLocalStorage } from "@/hooks/use-local-storage";
+import { generateLessonDetails, LessonDetailsOutput } from "@/ai/flows/lesson-details-flow";
+import { generateLessonTest, TestOutput } from "@/ai/flows/lesson-test-flow";
+import { translateText } from "@/ai/flows/translate-flow";
 
 // The complete curriculum data with Arabic translations.
 const curriculumData = [
@@ -18,48 +30,9 @@ const curriculumData = [
                 "title": "Complex Syntax",
                 "titleAr": "بناء الجملة المعقدة",
                 "lessons": [
-                    {
-                        "code": "1.1.1",
-                        "topic": "Subjunctive Mood",
-                        "topicAr": "صيغة الشرط",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Use subjunctive in formal demands",
-                        "warmUp": "Complete 'I insist that she ______ (be) present'",
-                        "presentation": "Rule + legal examples",
-                        "activity": "Rewrite HR policies using subjunctive",
-                        "tool": "Grammarly",
-                        "deliverable": "Formal email with 5 subjunctives",
-                        "robustExplanation": "The subjunctive mood is a verb form used to express things that are not certain, such as wishes, possibilities, or hypothetical situations. It's often found in clauses starting with 'if' or 'that' and is crucial for conveying a formal or speculative tone, distinguishing it from the indicative mood which states facts."
-                    },
-                    {
-                        "code": "1.1.2",
-                        "topic": "Inversion",
-                        "topicAr": "القلب",
-                        "level": "C2",
-                        "duration": "90 mins",
-                        "objective": "Emphasize with negative adverbs",
-                        "warmUp": "Transform 'I rarely eat meat' → 'Rarely do I eat meat'",
-                        "presentation": "News headline analysis",
-                        "activity": "Create inverted headlines",
-                        "tool": "QuillBot",
-                        "deliverable": "Headline portfolio",
-                        "robustExplanation": "Inversion involves reversing the typical subject-verb order in a sentence, often for emphasis or to create a more formal or literary tone. It's commonly used after negative adverbs (e.g., 'Never have I seen...') or in conditional sentences without 'if' (e.g., 'Had I known...')."
-                    },
-                    {
-                        "code": "1.1.3",
-                        "topic": "Ellipsis",
-                        "topicAr": "الحذف",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Omit redundant words",
-                        "warmUp": "Combine 'She likes coffee. He likes tea.'",
-                        "presentation": "Academic text examples",
-                        "activity": "Condense abstracts by 30%",
-                        "tool": "Hemingway App",
-                        "deliverable": "Concise summary",
-                        "robustExplanation": "Ellipsis is the intentional omission of words, phrases, or sentences from a text that are superfluous or able to be understood from contextual clues. It is a powerful tool for creating concise, impactful writing by avoiding repetition and focusing the reader's attention."
-                    }
+                    { "code": "1.1.1", "topic": "Subjunctive Mood", "topicAr": "صيغة الشرط" },
+                    { "code": "1.1.2", "topic": "Inversion", "topicAr": "القلب" },
+                    { "code": "1.1.3", "topic": "Ellipsis", "topicAr": "الحذف" }
                 ]
             },
             {
@@ -67,45 +40,9 @@ const curriculumData = [
                 "title": "Nuanced Tenses",
                 "titleAr": "الأزمنة الدقيقة",
                 "lessons": [
-                    {
-                        "code": "1.2.1",
-                        "topic": "Future Perfect Continuous",
-                        "topicAr": "المستقبل التام المستمر",
-                        "level": "C2",
-                        "duration": "90 mins",
-                        "objective": "Project ongoing future actions",
-                        "warmUp": "Personal milestone timeline creation",
-                        "presentation": "Tense formation rules",
-                        "activity": "Chart career projections",
-                        "tool": "COCA Corpus",
-                        "deliverable": "Future timeline infographic"
-                    },
-                    {
-                        "code": "1.2.2",
-                        "topic": "Past Modals",
-                        "topicAr": "أفعال المودال في الماضي",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Speculate about past events",
-                        "warmUp": "Mystery scenario solving",
-                        "presentation": "Modal verb distinctions",
-                        "activity": "Write detective narratives",
-                        "tool": "ChatGPT",
-                        "deliverable": "300-word mystery story"
-                    },
-                    {
-                        "code": "1.2.3",
-                        "topic": "Narrative Tenses",
-                        "topicAr": "أزمنة السرد",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Create stylistic tense shifts",
-                        "warmUp": "News to literature conversion",
-                        "presentation": "Flashback techniques",
-                        "activity": "Rewrite events as fiction",
-                        "tool": "ProWritingAid",
-                        "deliverable": "Genre-shifted narrative"
-                    }
+                    { "code": "1.2.1", "topic": "Future Perfect Continuous", "topicAr": "المستقبل التام المستمر" },
+                    { "code": "1.2.2", "topic": "Past Modals", "topicAr": "أفعال المودال في الماضي" },
+                    { "code": "1.2.3", "topic": "Narrative Tenses", "topicAr": "أزمنة السرد" }
                 ]
             },
             {
@@ -113,45 +50,9 @@ const curriculumData = [
                 "title": "Advanced Punctuation",
                 "titleAr": "علامات الترقيم المتقدمة",
                 "lessons": [
-                    {
-                        "code": "1.3.1",
-                        "topic": "Semicolons vs. Em-Dashes",
-                        "topicAr": "الفاصلة المنقوطة مقابل الشرطة المطولة",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Master advanced punctuation",
-                        "warmUp": "Identify punctuation errors",
-                        "presentation": "Usage rules and examples",
-                        "activity": "Edit academic abstracts",
-                        "tool": "Google Docs",
-                        "deliverable": "Corrected journal excerpt"
-                    },
-                    {
-                        "code": "1.3.2",
-                        "topic": "Brackets for Asides",
-                        "topicAr": "الأقواس للمعلومات الجانبية",
-                        "level": "B2",
-                        "duration": "90 mins",
-                        "objective": "Insert non-essential information",
-                        "warmUp": "Add qualifying details",
-                        "presentation": "Bracket usage guidelines",
-                        "activity": "Annotate research papers",
-                        "tool": "Zotero",
-                        "deliverable": "Annotated bibliography"
-                    },
-                    {
-                        "code": "1.3.3",
-                        "topic": "Avoiding Comma Splices",
-                        "topicAr": "تجنب لصق الجمل بالفاصلة",
-                        "level": "B2",
-                        "duration": "90 mins",
-                        "objective": "Fix fused sentences",
-                        "warmUp": "Error identification exercise",
-                        "presentation": "Correction techniques",
-                        "activity": "Peer review editing session",
-                        "tool": "Whiteboard",
-                        "deliverable": "Error-free paragraph"
-                    }
+                    { "code": "1.3.1", "topic": "Semicolons vs. Em-Dashes", "topicAr": "الفاصلة المنقوطة مقابل الشرطة المطولة" },
+                    { "code": "1.3.2", "topic": "Brackets for Asides", "topicAr": "الأقواس للمعلومات الجانبية" },
+                    { "code": "1.3.3", "topic": "Avoiding Comma Splices", "topicAr": "تجنب لصق الجمل بالفاصلة" }
                 ]
             }
         ]
@@ -166,682 +67,197 @@ const curriculumData = [
                 "title": "Research Writing",
                 "titleAr": "كتابة البحث",
                 "lessons": [
-                    {
-                        "code": "2.1.1",
-                        "topic": "Thesis Crafting",
-                        "topicAr": "صياغة الأطروحة",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Formulate debatable claims",
-                        "warmUp": "Identify thesis in abstracts",
-                        "presentation": "Claim vs. fact distinction",
-                        "activity": "Draft 3 thesis options",
-                        "tool": "JSTOR",
-                        "deliverable": "Research question list"
-                    },
-                    {
-                        "code": "2.1.2",
-                        "topic": "Source Synthesis",
-                        "topicAr": "تركيب المصادر",
-                        "level": "C2",
-                        "duration": "90 mins",
-                        "objective": "Integrate multiple sources",
-                        "warmUp": "Color-code source agreements",
-                        "presentation": "Matrix method demo",
-                        "activity": "Synthesis paragraph writing",
-                        "tool": "Mendeley",
-                        "deliverable": "Synthesis table"
-                    },
-                    {
-                        "code": "2.1.3",
-                        "topic": "APA/MLA Formatting",
-                        "topicAr": "تنسيق APA/MLA",
-                        "level": "B2",
-                        "duration": "90 mins",
-                        "objective": "Master citation systems",
-                        "warmUp": "Fix citation errors",
-                        "presentation": "Style guide overview",
-                        "activity": "Create reference lists",
-                        "tool": "Citation Machine",
-                        "deliverable": "Formatted bibliography"
-                    }
-                ]
-            },
-            {
-                "unit": "2.2",
-                "title": "Business Communication",
-                "titleAr": "التواصل التجاري",
-                "lessons": [
-                    {
-                        "code": "2.2.1",
-                        "topic": "Executive Summaries",
-                        "topicAr": "الملخصات التنفيذية",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Condense complex reports",
-                        "warmUp": "Analyze 1-slide summaries",
-                        "presentation": "Structure guidelines",
-                        "activity": "Create investor slides",
-                        "tool": "Canva",
-                        "deliverable": "Executive summary slide"
-                    },
-                    {
-                        "code": "2.2.2",
-                        "topic": "Persuasive Proposals",
-                        "topicAr": "المقترحات المقنعة",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Craft compelling business cases",
-                        "warmUp": "Role-play pitch scenarios",
-                        "presentation": "Proposal frameworks",
-                        "activity": "Write funding proposals",
-                        "tool": "PitchVantage",
-                        "deliverable": "2-page business proposal"
-                    },
-                    {
-                        "code": "2.2.3",
-                        "topic": "Cross-Cultural Emails",
-                        "topicAr": "رسائل البريد الإلكتروني عبر الثقافات",
-                        "level": "C2",
-                        "duration": "90 mins",
-                        "objective": "Navigate global communication",
-                        "warmUp": "Rewrite blunt requests",
-                        "presentation": "Cultural sensitivity training",
-                        "activity": "Draft diplomatic emails",
-                        "tool": "CrystalKnows",
-                        "deliverable": "Culturally appropriate email"
-                    }
-                ]
-            },
-            {
-                "unit": "2.3",
-                "title": "Creative Writing",
-                "titleAr": "الكتابة الإبداعية",
-                "lessons": [
-                    {
-                        "code": "2.3.1",
-                        "topic": "Flash Fiction",
-                        "topicAr": "القصص الومضية",
-                        "level": "B2",
-                        "duration": "90 mins",
-                        "objective": "Write concise narratives",
-                        "warmUp": "Study 300-word stories",
-                        "presentation": "Twist ending techniques",
-                        "activity": "Compose microfiction",
-                        "tool": "Sudowrite",
-                        "deliverable": "Flash fiction piece"
-                    },
-                    {
-                        "code": "2.3.2",
-                        "topic": "Poetic Meter",
-                        "topicAr": "الوزن الشعري",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Master verse structures",
-                        "warmUp": "Convert news to poetry",
-                        "presentation": "Meter and rhyme patterns",
-                        "activity": "Write sonnets and haikus",
-                        "tool": "RhymeZone",
-                        "deliverable": "Poetry collection"
-                    },
-                    {
-                        "code": "2.3.3",
-                        "topic": "Stylistic Analysis",
-                        "topicAr": "التحليل الأسلوبي",
-                        "level": "C2",
-                        "duration": "90 mins",
-                        "objective": "Mimic canonical voices",
-                        "warmUp": "Parody famous authors",
-                        "presentation": "Style emulation techniques",
-                        "activity": "Rewrite fairy tales",
-                        "tool": "AI Dungeon",
-                        "deliverable": "Parody text"
-                    }
-                ]
-            }
-        ]
-    },
-    {
-        "module": "11",
-        "title": "AI-Powered Writing Enhancement",
-        "titleAr": "تحسين الكتابة المدعوم بالذكاء الاصطناعي",
-        "units": [
-            {
-                "unit": "11.1",
-                "title": "Academic Writing",
-                "titleAr": "الكتابة الأكاديمية",
-                "lessons": [
-                    {
-                        "code": "11.1.1",
-                        "topic": "AI-Assisted Research",
-                        "topicAr": "البحث بمساعدة الذكاء الاصطناعي",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Draft literature reviews with AI",
-                        "warmUp": "Critique GPT-generated abstract",
-                        "presentation": "Prompt engineering for academia",
-                        "activity": "Human-AI co-writing session",
-                        "tool": "ChatGPT + Zotero",
-                        "deliverable": "Annotated bibliography"
-                    },
-                    {
-                        "code": "11.1.2",
-                        "topic": "Citation Synthesis",
-                        "topicAr": "تركيب الاقتباسات",
-                        "level": "C2",
-                        "duration": "90 mins",
-                        "objective": "Integrate sources efficiently",
-                        "warmUp": "Compare human vs. AI citations",
-                        "presentation": "Source evaluation criteria",
-                        "activity": "Build literature synthesis",
-                        "tool": "Consensus.app",
-                        "deliverable": "Synthesis matrix"
-                    },
-                    {
-                        "code": "11.1.3",
-                        "topic": "Plagiarism Prevention",
-                        "topicAr": "منع الانتحال",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Maintain academic integrity",
-                        "warmUp": "Identify plagiarism red flags",
-                        "presentation": "Proper paraphrasing techniques",
-                        "activity": "Rewrite AI outputs",
-                        "tool": "Originality.ai",
-                        "deliverable": "Plagiarism-free research section"
-                    }
-                ]
-            },
-            {
-                "unit": "11.2",
-                "title": "Creative Writing",
-                "titleAr": "الكتابة الإبداعية",
-                "lessons": [
-                    {
-                        "code": "11.2.1",
-                        "topic": "AI Story Generation",
-                        "topicAr": "إنشاء القصص بالذكاء الاصطناعي",
-                        "level": "B2",
-                        "duration": "90 mins",
-                        "objective": "Co-create narratives with AI",
-                        "warmUp": "Evaluate AI story starters",
-                        "presentation": "Collaborative writing workflow",
-                        "activity": "Develop plot with Sudowrite",
-                        "tool": "Sudowrite",
-                        "deliverable": "Co-written story outline"
-                    },
-                    {
-                        "code": "11.2.2",
-                        "topic": "Voice Consistency",
-                        "topicAr": "اتساق الصوت",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Maintain human authorship",
-                        "warmUp": "Identify AI writing patterns",
-                        "presentation": "Voice preservation strategies",
-                        "activity": "Human editing session",
-                        "tool": "Hemingway App",
-                        "deliverable": "Polished co-written story"
-                    },
-                    {
-                        "code": "11.2.3",
-                        "topic": "Genre Adaptation",
-                        "topicAr": "تكيف الأنواع",
-                        "level": "C2",
-                        "duration": "90 mins",
-                        "objective": "Shift between creative forms",
-                        "warmUp": "Convert prose to poetry",
-                        "presentation": "Genre-specific techniques",
-                        "activity": "Multi-format storytelling",
-                        "tool": "Jasper",
-                        "deliverable": "Cross-genre creative piece"
-                    }
-                ]
-            },
-            {
-                "unit": "11.3",
-                "title": "Business Writing",
-                "titleAr": "كتابة الأعمال",
-                "lessons": [
-                    {
-                        "code": "11.3.1",
-                        "topic": "Copy Optimization",
-                        "topicAr": "تحسين النسخ",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Create persuasive marketing copy",
-                        "warmUp": "A/B test email variations",
-                        "presentation": "Conversion-focused writing",
-                        "activity": "Write sales copy",
-                        "tool": "Jasper",
-                        "deliverable": "A/B tested campaign"
-                    },
-                    {
-                        "code": "11.3.2",
-                        "topic": "Report Automation",
-                        "topicAr": "أتمتة التقارير",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Generate business reports",
-                        "warmUp": "Analyze automated reports",
-                        "presentation": "Data storytelling techniques",
-                        "activity": "Create executive summaries",
-                        "tool": "ChatGPT",
-                        "deliverable": "Automated report template"
-                    },
-                    {
-                        "code": "11.3.3",
-                        "topic": "Cross-Cultural Adaptation",
-                        "topicAr": "التكيف عبر الثقافات",
-                        "level": "C2",
-                        "duration": "90 mins",
-                        "objective": "Localize business communications",
-                        "warmUp": "Compare cultural communication styles",
-                        "presentation": "Localization best practices",
-                        "activity": "Adapt content for markets",
-                        "tool": "Lokalise",
-                        "deliverable": "Localized business document"
-                    }
-                ]
-            }
-        ]
-    },
-    {
-        "module": "14",
-        "title": "Ethical AI Communication",
-        "titleAr": "التواصل الأخلاقي للذكاء الاصطناعي",
-        "units": [
-            {
-                "unit": "14.1",
-                "title": "Bias Mitigation",
-                "titleAr": "تخفيف التحيز",
-                "lessons": [
-                    {
-                        "code": "14.1.1",
-                        "topic": "Algorithmic Auditing",
-                        "topicAr": "التدقيق الخوارزمي",
-                        "level": "C2",
-                        "duration": "90 mins",
-                        "objective": "Detect bias in AI outputs",
-                        "warmUp": "Spot gender bias in hiring tool results",
-                        "presentation": "IBM Fairness 360 dashboard",
-                        "activity": "Calculate disparate impact ratio",
-                        "tool": "IBM AIF360",
-                        "deliverable": "Bias audit report"
-                    },
-                    {
-                        "code": "14.1.2",
-                        "topic": "Stereotype Detection",
-                        "topicAr": "كشف الصور النمطية",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Identify harmful stereotypes",
-                        "warmUp": "Analyze chatbot responses",
-                        "presentation": "Bias identification frameworks",
-                        "activity": "Content bias screening",
-                        "tool": "Hugging Face Bias Scouts",
-                        "deliverable": "Stereotype detection log"
-                    },
-                    {
-                        "code": "14.1.3",
-                        "topic": "Impact Framing",
-                        "topicAr": "تأطير التأثير",
-                        "level": "C2",
-                        "duration": "90 mins",
-                        "objective": "Communicate bias implications",
-                        "warmUp": "Rewrite biased statements",
-                        "presentation": "Responsible disclosure techniques",
-                        "activity": "Draft impact assessments",
-                        "tool": "ChatGPT",
-                        "deliverable": "Bias communication guide"
-                    }
-                ]
-            },
-            {
-                "unit": "14.2",
-                "title": "Transparency & Explainability",
-                "titleAr": "الشفافية والقابلية للتفسير",
-                "lessons": [
-                    {
-                        "code": "14.2.1",
-                        "topic": "XAI Communication",
-                        "topicAr": "التواصل القابل للتفسير (XAI)",
-                        "level": "C2",
-                        "duration": "90 mins",
-                        "objective": "Explain AI decisions clearly",
-                        "warmUp": "Interpret SHAP explanations",
-                        "presentation": "Plain language translation",
-                        "activity": "Create explanation guides",
-                        "tool": "SHAP Library",
-                        "deliverable": "Explainable AI document"
-                    },
-                    {
-                        "code": "14.2.2",
-                        "topic": "Uncertainty Expression",
-                        "topicAr": "التعبير عن عدم اليقين",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Communicate confidence levels",
-                        "warmUp": "Analyze probability statements",
-                        "presentation": "Uncertainty communication",
-                        "activity": "Write risk assessments",
-                        "tool": "What-If Tool",
-                        "deliverable": "Uncertainty communication template"
-                    },
-                    {
-                        "code": "14.2.3",
-                        "topic": "Ethical Disclaimers",
-                        "topicAr": "إخلاء المسؤولية الأخلاقي",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Include responsible disclosures",
-                        "warmUp": "Review AI product disclaimers",
-                        "presentation": "Transparency best practices",
-                        "activity": "Draft ethical statements",
-                        "tool": "Model Cards Toolkit",
-                        "deliverable": "Ethics disclosure document"
-                    }
-                ]
-            },
-            {
-                "unit": "14.3",
-                "title": "AI Diplomacy & Policy",
-                "titleAr": "دبلوماسية وسياسة الذكاء الاصطناعي",
-                "lessons": [
-                    {
-                        "code": "14.3.1",
-                        "topic": "Diplomatic Negotiation",
-                        "topicAr": "التفاوض الدبلوماسي",
-                        "level": "C2",
-                        "duration": "90 mins",
-                        "objective": "Advocate for AI governance",
-                        "warmUp": "Role-play policy discussions",
-                        "presentation": "Negotiation frameworks",
-                        "activity": "Draft policy proposals",
-                        "tool": "UNESCO AI Policy Simulator",
-                        "deliverable": "Policy recommendation"
-                    },
-                    {
-                        "code": "14.3.2",
-                        "topic": "Treaty Drafting",
-                        "topicAr": "صياغة المعاهدات",
-                        "level": "C2",
-                        "duration": "90 mins",
-                        "objective": "Create binding agreements",
-                        "warmUp": "Analyze existing AI treaties",
-                        "presentation": "Legal drafting principles",
-                        "activity": "Write resolution clauses",
-                        "tool": "Consensus.app",
-                        "deliverable": "Draft treaty section"
-                    },
-                    {
-                        "code": "14.3.3",
-                        "topic": "Cross-Cultural Advocacy",
-                        "topicAr": "الدعوة عبر الثقافات",
-                        "level": "C2",
-                        "duration": "90 mins",
-                        "objective": "Promote global AI ethics",
-                        "warmUp": "Compare cultural perspectives",
-                        "presentation": "Universal principles",
-                        "activity": "Design advocacy campaigns",
-                        "tool": "Crisis Simulator GPT",
-                        "deliverable": "Global advocacy strategy"
-                    }
-                ]
-            }
-        ]
-    },
-    {
-        "module": "15",
-        "title": "AI Content Entrepreneurship",
-        "titleAr": "ريادة محتوى الذكاء الاصطناعي",
-        "units": [
-            {
-                "unit": "15.1",
-                "title": "Venture Pitching",
-                "titleAr": "عرض المشاريع",
-                "lessons": [
-                    {
-                        "code": "15.1.1",
-                        "topic": "Investor Persuasion",
-                        "topicAr": "إقناع المستثمرين",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Craft compelling pitches",
-                        "warmUp": "Analyze successful pitches",
-                        "presentation": "Pitch deck structure",
-                        "activity": "Create value propositions",
-                        "tool": "Tome.app",
-                        "deliverable": "Pitch deck outline"
-                    },
-                    {
-                        "code": "15.1.2",
-                        "topic": "Metric Storytelling",
-                        "topicAr": "سرد القصص بالمقاييس",
-                        "level": "C2",
-                        "duration": "90 mins",
-                        "objective": "Present data effectively",
-                        "warmUp": "Convert metrics to narratives",
-                        "presentation": "Financial storytelling",
-                        "activity": "Build financial models",
-                        "tool": "PredictLeads",
-                        "deliverable": "Financial projection slide"
-                    },
-                    {
-                        "code": "15.1.3",
-                        "topic": "Q&A Preparation",
-                        "topicAr": "التحضير للأسئلة والأجوبة",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Handle investor questions",
-                        "warmUp": "Practice common objections",
-                        "presentation": "Response frameworks",
-                        "activity": "Mock Q&A sessions",
-                        "tool": "ChatGPT",
-                        "deliverable": "Q&A preparation guide"
-                    }
-                ]
-            },
-            {
-                "unit": "15.2",
-                "title": "UX Writing",
-                "titleAr": "كتابة تجربة المستخدم",
-                "lessons": [
-                    {
-                        "code": "15.2.1",
-                        "topic": "Microcopy Optimization",
-                        "topicAr": "تحسين النسخ المصغر",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Write effective UI text",
-                        "warmUp": "Analyze app microcopy",
-                        "presentation": "UX writing principles",
-                        "activity": "Optimize button text",
-                        "tool": "Figma + ChatGPT plugin",
-                        "deliverable": "UX copy style guide"
-                    },
-                    {
-                        "code": "15.2.2",
-                        "topic": "Cultural Adaptation",
-                        "topicAr": "التكيف الثقافي",
-                        "level": "C2",
-                        "duration": "90 mins",
-                        "objective": "Localize user interfaces",
-                        "warmUp": "Compare localized apps",
-                        "presentation": "Cultural adaptation frameworks",
-                        "activity": "Adapt UI for markets",
-                        "tool": "Lokalise",
-                        "deliverable": "Localized UI screens"
-                    },
-                    {
-                        "code": "15.2.3",
-                        "topic": "SEO Content Hierarchy",
-                        "topicAr": "هرمية محتوى SEO",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Structure content for search",
-                        "warmUp": "Analyze SEO-optimized pages",
-                        "presentation": "Content hierarchy principles",
-                        "activity": "Create keyword strategies",
-                        "tool": "MarketMuse",
-                        "deliverable": "SEO content plan"
-                    }
-                ]
-            },
-            {
-                "unit": "15.3",
-                "title": "Social Media Strategy",
-                "titleAr": "استراتيجية وسائل التواصل الاجتماعي",
-                "lessons": [
-                    {
-                        "code": "15.3.1",
-                        "topic": "Viral Scriptwriting",
-                        "topicAr": "كتابة السيناريوهات سريعة الانتشار",
-                        "level": "C1",
-                        "duration": "90 mins",
-                        "objective": "Craft algorithm-optimized hooks",
-                        "warmUp": "Analyze top #AIethics TikTok hooks",
-                        "presentation": "PAS framework training",
-                        "activity": "A/B test hook variations",
-                        "tool": "TubeBuddy",
-                        "deliverable": "3 video scripts"
-                    },
-                    {
-                        "code": "15.3.2",
-                        "topic": "Thumbnail Psychology",
-                        "topicAr": "سيكولوجية الصور المصغرة",
-                        "level": "B2",
-                        "duration": "90 mins",
-                        "objective": "Design engaging visuals",
-                        "warmUp": "A/B test thumbnail designs",
-                        "presentation": "Visual psychology principles",
-                        "activity": "Create thumbnail variations",
-                        "tool": "Canva",
-                        "deliverable": "Thumbnail design portfolio"
-                    },
-                    {
-                        "code": "15.3.3",
-                        "topic": "Analytics Parsing",
-                        "topicAr": "تحليل البيانات التحليلية",
-                        "level": "C2",
-                        "duration": "90 mins",
-                        "objective": "Optimize content performance",
-                        "warmUp": "Analyze YouTube analytics",
-                        "presentation": "Key metrics interpretation",
-                        "activity": "Create growth strategies",
-                        "tool": "Google Analytics",
-                        "deliverable": "Content optimization report"
-                    }
+                    { "code": "2.1.1", "topic": "Thesis Crafting", "topicAr": "صياغة الأطروحة" },
+                    { "code": "2.1.2", "topic": "Source Synthesis", "topicAr": "تركيب المصادر" },
+                    { "code": "2.1.3", "topic": "APA/MLA Formatting", "topicAr": "تنسيق APA/MLA" }
                 ]
             }
         ]
     }
 ];
 
-type Lesson = {
-  code: string;
-  topic: string;
-  topicAr: string;
-  level: string;
-  duration: string;
-  objective: string;
-  warmUp: string;
-  presentation: string;
-  activity: string;
-  tool: string;
-  deliverable: string;
-  robustExplanation?: string;
-};
-
-type Unit = {
-  unit: string;
-  title: string;
-  titleAr: string;
-  lessons: Lesson[];
-};
-
-type Module = {
-  module: string;
-  title: string;
-  titleAr: string;
-  units: Unit[];
-};
+type Lesson = { code: string; topic: string; topicAr: string; };
 
 export default function LearnPage() {
-    const getLevelVariant = (level: string) => {
-        switch (level) {
-            case 'C1': return 'secondary';
-            case 'C2': return 'destructive';
-            case 'B2': return 'default';
-            default: return 'outline';
+    const { toast } = useToast();
+    const [selectedLesson, setSelectedLesson] = React.useState<Lesson | null>(null);
+    const [lessonDetails, setLessonDetails] = React.useState<LessonDetailsOutput | null>(null);
+    const [isLoading, setIsLoading] = React.useState(false);
+    const [isTranslating, setIsTranslating] = React.useState(false);
+    const [translatedExplanation, setTranslatedExplanation] = React.useState<string | null>(null);
+    
+    const [completedLessons, setCompletedLessons] = useLocalStorage<string[]>("completedLessons", []);
+    const [testPapers, setTestPapers] = useLocalStorage<TestOutput[]>("testPapers", []);
+
+
+    const handleLessonClick = async (lesson: Lesson) => {
+        if(completedLessons.includes(lesson.code)) {
+            // If lesson is already completed, just show a message.
+            toast({ title: "Lesson Already Completed", description: "You can review the content, but a new test will not be generated." });
+        }
+        setSelectedLesson(lesson);
+        setIsLoading(true);
+        setLessonDetails(null);
+        setTranslatedExplanation(null);
+
+        try {
+            const details = await generateLessonDetails({ topic: lesson.topic });
+            setLessonDetails(details);
+        } catch (error) {
+            console.error("Failed to generate lesson details:", error);
+            toast({ variant: "destructive", title: "Error", description: "Could not generate the lesson content." });
+            setSelectedLesson(null);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleDialogClose = async () => {
+        if (selectedLesson && !completedLessons.includes(selectedLesson.code)) {
+            const updatedCompleted = [...completedLessons, selectedLesson.code];
+            setCompletedLessons(updatedCompleted);
+            toast({ title: `Lesson "${selectedLesson.topic}" completed!`, description: `Progress: ${updatedCompleted.length} lessons.` });
+
+            if (updatedCompleted.length % 3 === 0 && updatedCompleted.length > 0) {
+                toast({ title: "Milestone Reached!", description: "Generating a test for the last 3 lessons." });
+                const lastThreeTopics = updatedCompleted.slice(-3).map(code => {
+                   return curriculumData.flatMap(m => m.units).flatMap(u => u.lessons).find(l => l.code === code)?.topic || ""
+                }).filter(Boolean);
+                
+                try {
+                    const newTest = await generateLessonTest({ topics: lastThreeTopics });
+                    setTestPapers(prev => [...prev, newTest]);
+                    toast({ title: "New Test Ready!", description: "A test based on your last 3 lessons has been added to the dashboard." });
+                } catch (error) {
+                    console.error("Failed to generate cumulative test:", error);
+                    toast({ variant: "destructive", title: "Test Generation Failed" });
+                }
+            }
+        }
+        setSelectedLesson(null);
+        setLessonDetails(null);
+        setTranslatedExplanation(null);
+    };
+
+    const handleTranslateExplanation = async () => {
+        if (!lessonDetails?.explanation_en) return;
+        setIsTranslating(true);
+        try {
+            const result = await translateText({ text: lessonDetails.explanation_en, targetLanguage: "Arabic" });
+            setTranslatedExplanation(result.translatedText);
+        } catch (error) {
+            toast({ variant: "destructive", title: "Translation Failed" });
+        } finally {
+            setIsTranslating(false);
         }
     };
 
     return (
         <div className="space-y-6">
-            {/* Header */}
             <div>
                 <h1 className="text-3xl font-bold tracking-tight text-center">منهج اللغة الإنجليزية المتقدم</h1>
                 <p className="text-muted-foreground text-center">
-                    انهيار شامل للدروس لتعليم اللغة الإنجليزية المتقدم مع تكامل الذكاء الاصطناعي.
+                    انقر على الدرس لبدء جلسة تعليمية تفاعلية مدعومة بالذكاء الاصطناعي.
                 </p>
             </div>
 
-            {/* Curriculum Content */}
-            {curriculumData.length > 0 ? (
-                <div className="space-y-8">
-                    {curriculumData.map(module => (
-                        <div key={module.module} className="space-y-6">
-                            <h2 className="text-2xl font-bold tracking-tight text-accent border-b pb-2">
-                               الوحدة {module.module}: <span className="text-white">{module.title}</span>
-                               <span className="block text-lg text-muted-foreground font-normal">{module.titleAr}</span>
-                            </h2>
-                            {module.units.map(unit => (
-                                <div key={unit.unit} className="space-y-4 ml-4 md:ml-6">
-                                     <h3 className="text-xl font-bold tracking-tight">
-                                        القسم {unit.unit}: {unit.title}
-                                        <span className="block text-base text-muted-foreground font-normal">{unit.titleAr}</span>
-                                     </h3>
-                                    <div className="space-y-4">
-                                    {unit.lessons.map(lesson => (
-                                        <Card key={lesson.code} className="bg-card/50 backdrop-blur-sm">
-                                            <CardHeader>
-                                                <div className="flex justify-between items-start">
-                                                    <div>
-                                                        <CardTitle className="text-lg">{lesson.topic}</CardTitle>
-                                                        <p className="text-sm text-muted-foreground">{lesson.topicAr}</p>
-                                                    </div>
-                                                    <Badge variant={getLevelVariant(lesson.level)}>{lesson.level}</Badge>
-                                                </div>
-                                            </CardHeader>
-                                            <CardContent className="space-y-2 text-sm md:text-base">
-                                                 {lesson.robustExplanation && <p><strong className="text-accent">شرح مفصل:</strong> {lesson.robustExplanation}</p>}
-                                                <p><strong className="text-accent">الهدف:</strong> {lesson.objective}</p>
-                                                <p><strong className="text-accent">الإحماء:</strong> {lesson.warmUp}</p>
-                                                <p><strong className="text-accent">العرض:</strong> {lesson.presentation}</p>
-                                                <p><strong className="text-accent">النشاط:</strong> {lesson.activity}</p>
-                                                <p><strong className="text-accent">الأداة:</strong> {lesson.tool}</p>
-                                                <p><strong className="text-accent">الناتج:</strong> {lesson.deliverable}</p>
-                                            </CardContent>
-                                        </Card>
-                                    ))}
-                                    </div>
+            <div className="space-y-8">
+                {curriculumData.map(module => (
+                    <div key={module.module} className="space-y-6">
+                        <h2 className="text-2xl font-bold tracking-tight text-accent border-b pb-2">
+                           الوحدة {module.module}: <span className="text-white">{module.title}</span>
+                           <span className="block text-lg text-muted-foreground font-normal">{module.titleAr}</span>
+                        </h2>
+                        {module.units.map(unit => (
+                            <div key={unit.unit} className="space-y-4 ml-4 md:ml-6">
+                                 <h3 className="text-xl font-bold tracking-tight">
+                                    القسم {unit.unit}: {unit.title}
+                                    <span className="block text-base text-muted-foreground font-normal">{unit.titleAr}</span>
+                                 </h3>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                {unit.lessons.map(lesson => (
+                                    <Card 
+                                        key={lesson.code} 
+                                        className="bg-card/50 backdrop-blur-sm hover:bg-card/70 hover:border-accent transition-all cursor-pointer"
+                                        onClick={() => handleLessonClick(lesson)}
+                                    >
+                                        <CardContent className="p-4 flex items-center justify-between">
+                                            <div>
+                                                <p className="font-semibold text-lg">{lesson.topic}</p>
+                                                <p className="text-muted-foreground">{lesson.topicAr}</p>
+                                            </div>
+                                            {completedLessons.includes(lesson.code) && (
+                                                <CheckCircle className="h-6 w-6 text-green-500" />
+                                            )}
+                                        </CardContent>
+                                    </Card>
+                                ))}
                                 </div>
-                            ))}
+                            </div>
+                        ))}
+                    </div>
+                ))}
+            </div>
+
+            <Dialog open={!!selectedLesson} onOpenChange={(open) => !open && handleDialogClose()}>
+                <DialogContent className="max-w-4xl h-[90vh] flex flex-col">
+                    <DialogHeader>
+                        <DialogTitle className="text-center text-2xl text-accent">
+                            {selectedLesson?.topic}
+                             <span className="block text-lg text-muted-foreground font-normal mt-1">{selectedLesson?.topicAr}</span>
+                        </DialogTitle>
+                    </DialogHeader>
+                    {isLoading ? (
+                        <div className="flex-1 flex flex-col items-center justify-center">
+                            <Loader2 className="h-12 w-12 text-accent animate-spin" />
+                            <p className="mt-4 text-muted-foreground">يقوم الذكاء الاصطناعي بصياغة درسك...</p>
                         </div>
-                    ))}
-                </div>
-            ) : (
-                <Card className="text-center py-20 bg-card/50 backdrop-blur-sm">
-                    <CardContent>
-                        <BookOpen className="mx-auto h-12 w-12 text-muted-foreground" />
-                        <h3 className="mt-4 text-lg font-medium">لم يتم العثور على دروس</h3>
-                        <p className="mt-2 text-sm text-muted-foreground">
-                            جرّب تعديل البحث أو معايير التصفية الخاصة بك.
-                        </p>
-                    </CardContent>
-                </Card>
-            )}
+                    ) : lessonDetails ? (
+                        <div className="flex-1 overflow-y-auto p-4 space-y-6">
+                            <div className="p-4 bg-muted/30 rounded-lg space-y-3">
+                                <div className="flex justify-between items-center">
+                                    <h3 className="text-xl font-semibold flex items-center gap-2">
+                                        <BookOpen /> الشرح
+                                    </h3>
+                                    <Button variant="outline" size="sm" onClick={handleTranslateExplanation} disabled={isTranslating}>
+                                        {isTranslating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Languages className="h-4 w-4" />}
+                                    </Button>
+                                </div>
+                                <p className="whitespace-pre-wrap">{lessonDetails.explanation_en}</p>
+                                {translatedExplanation && (
+                                    <div className="p-2 bg-accent/10 border-l-4 border-accent rounded-r-md">
+                                        <p className="whitespace-pre-wrap font-semibold">{translatedExplanation}</p>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="space-y-4">
+                                <h3 className="text-xl font-semibold flex items-center gap-2">
+                                    <Sparkles /> أمثلة وسيناريوهات
+                                </h3>
+                                {lessonDetails.examples.map((ex, index) => (
+                                    <div key={index} className="p-4 bg-muted/30 rounded-lg">
+                                        <p className="font-bold text-lg mb-2">Scenario {index + 1}: {ex.scenario}</p>
+                                        <div className="relative w-full aspect-video rounded-md overflow-hidden mb-3">
+                                             <Image src={ex.imageUrl} alt={ex.scenario} layout="fill" objectFit="cover" className="bg-muted" />
+                                        </div>
+                                        <p className="text-base mb-2 p-2 bg-black/20 rounded-md">
+                                            <strong className="text-accent">Example:</strong> "{ex.example_en}"
+                                        </p>
+                                        <p className="text-base text-right p-2 bg-black/20 rounded-md">
+                                            <strong className="text-accent">:شرح المثال</strong> {ex.explanation_ar}
+                                        </p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    ) : (
+                         <div className="flex-1 flex flex-col items-center justify-center">
+                            <p className="text-muted-foreground">Could not load lesson content.</p>
+                        </div>
+                    )}
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
