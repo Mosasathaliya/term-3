@@ -6,39 +6,17 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const videoPlaylist = [
-  {
-    title: "Lesson A1",
-    url: "/VEDIO/A1.mp4",
-  },
-  {
-    title: "Lesson A2",
-    url: "/VEDIO/A2.mp4",
-  },
-  {
-    title: "Lesson A3",
-    url: "/VEDIO/A3.mp4",
-  },
-  {
-    title: "Lesson A4",
-    url: "/VEDIO/A4.mp4",
-  },
-  {
-    title: "Lesson A5",
-    url: "/VEDIO/A5.mp4",
-  },
-  {
-    title: "Lesson A6",
-    url: "/VEDIO/A6.mp4",
-  },
-  {
-    title: "Lesson A7",
-    url: "/VEDIO/A7.mp4",
-  },
+  { title: "Lesson A1", url: "/VEDIO/A1.mp4" },
+  { title: "Lesson A2", url: "/VEDIO/A2.mp4" },
+  { title: "Lesson A3", url: "/VEDIO/A3.mp4" },
+  { title: "Lesson A4", url: "/VEDIO/A4.mp4" },
+  { title: "Lesson A5", url: "/VEDIO/A5.mp4" },
+  { title: "Lesson A6", url: "/VEDIO/A6.mp4" },
+  { title: "Lesson A7", url: "/VEDIO/A7.mp4" },
 ];
 
 export function VideoPlayer() {
   const [currentVideoIndex, setCurrentVideoIndex] = React.useState(0);
-  const videoRef = React.useRef<HTMLVideoElement>(null);
 
   const goToNextVideo = () => {
     setCurrentVideoIndex((prevIndex) => (prevIndex + 1) % videoPlaylist.length);
@@ -47,18 +25,6 @@ export function VideoPlayer() {
   const goToPreviousVideo = () => {
     setCurrentVideoIndex((prevIndex) => (prevIndex - 1 + videoPlaylist.length) % videoPlaylist.length);
   };
-  
-  React.useEffect(() => {
-    const video = videoRef.current;
-    if (video) {
-        video.load();
-        video.play().catch(error => {
-            if (error.name !== 'AbortError') {
-                console.error("Video autoplay was prevented:", error);
-            }
-        });
-    }
-  }, [currentVideoIndex]);
 
   const currentVideo = videoPlaylist[currentVideoIndex];
 
@@ -66,13 +32,13 @@ export function VideoPlayer() {
     <div className="space-y-4">
       <div className="aspect-video overflow-hidden rounded-lg border bg-muted">
         <video 
-          ref={videoRef} 
           key={currentVideo.url} 
           controls 
+          autoPlay
           className="w-full h-full object-cover" 
           playsInline
         >
-          <source src={encodeURI(currentVideo.url)} type="video/mp4" />
+          <source src={currentVideo.url} type="video/mp4" />
           Your browser does not support the video tag.
         </video>
       </div>
