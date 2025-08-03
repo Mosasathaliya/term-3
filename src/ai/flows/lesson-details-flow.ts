@@ -35,20 +35,25 @@ export async function generateLessonDetails(input: LessonDetailsInput): Promise<
 }
 
 
-// Internal function to generate images in parallel
+// Internal function to generate images sequentially to avoid rate limits
 async function generateImagesForExamples(examples: Omit<z.infer<typeof ExampleSchema>, 'imageUrl'>[]) {
-    const imagePromises = examples.map(async (ex) => {
-        const { media } = await ai.generate({
-            model: 'googleai/gemini-2.0-flash-preview-image-generation',
-            prompt: `Generate a realistic, photographic image for the following scenario, with no text on the image: "${ex.scenario}"`,
-            config: {
-                responseModalities: ['TEXT', 'IMAGE'],
-            },
-        });
-        return media?.url;
-    });
-
-    return Promise.all(imagePromises);
+    const imageUrls: (string | undefined)[] = [];
+    for (const ex of examples) {
+        try {
+            const { media } = await ai.generate({
+                model: 'googleai/gemini-2.0-flash-preview-image-generation',
+                prompt: `Generate a realistic, photographic image for the following scenario, with no text on the image: "${ex.scenario}"`,
+                config: {
+                    responseModalities: ['TEXT', 'IMAGE'],
+                },
+            });
+            imageUrls.push(media?.url);
+        } catch (error) {
+            console.warn(`Image generation failed for scenario: "${ex.scenario}". Using fallback.`, error);
+            imageUrls.push(undefined); // Push undefined on error to maintain array length
+        }
+    }
+    return imageUrls;
 }
 
 
@@ -96,7 +101,7 @@ const generateLessonDetailsFlow = ai.defineFlow(
       throw new Error("Failed to generate lesson text content.");
     }
 
-    // 2. Generate images for each example scenario in parallel
+    // 2. Generate images for each example scenario sequentially
     const imageUrls = await generateImagesForExamples(textContent.examples);
 
     // 3. Combine text content with generated image URLs
