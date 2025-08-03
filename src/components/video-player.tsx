@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const videoPlaylist = [
-  { title: "Test Video", url: "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" },
   { title: "Lesson A1", url: "/VEDIO/A1.mp4" },
   { title: "Lesson A2", url: "/VEDIO/A2.mp4" },
   { title: "Lesson A3", url: "/VEDIO/A3.mp4" },
@@ -34,7 +33,7 @@ export function VideoPlayer() {
     if (videoRef.current) {
         videoRef.current.load();
         videoRef.current.play().catch(error => {
-            console.error("Video play failed:", error);
+            console.error("Video play failed and was likely interrupted:", error);
         });
     }
   }, [currentVideoIndex]);
@@ -49,9 +48,9 @@ export function VideoPlayer() {
           autoPlay
           className="w-full h-full object-cover" 
           playsInline
-          src={currentVideo.url}
-          key={currentVideo.url}
+          key={currentVideo.url} // Using key to ensure component re-renders on src change
         >
+          <source src={currentVideo.url} type="video/mp4" />
           Your browser does not support the video tag.
         </video>
       </div>
