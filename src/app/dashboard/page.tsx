@@ -149,7 +149,7 @@ export default function DashboardPage() {
             </div>
           </CardHeader>
           <CardContent>
-            <StoryMotivationGame />
+            <StoryMotivationGame onTestGenerated={(newTest) => setTestPapers(prev => [...prev, newTest])} />
           </CardContent>
         </Card>
       

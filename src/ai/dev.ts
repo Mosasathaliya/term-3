@@ -4,3 +4,6 @@ import './flows/term-flow';
 import './flows/definition-flow';
 import './flows/test-flow';
 import './flows/story-flow';
+import './flows/word-audio-flow';
+import './flows/lesson-tutor-flow';
+import './flows/lesson-test-flow';

@@ -12,77 +12,56 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Sparkles } from "lucide-react";
-import { generateStory, StoryOutput } from "@/ai/flows/story-flow";
+import { Loader2, Sparkles, BookOpen, ChevronRight } from "lucide-react";
+import { generateStory, StoryData } from "@/ai/flows/story-flow";
 import { useToast } from "@/hooks/use-toast";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { InteractiveText } from "./interactive-text";
+import { AITutorChat } from "./ai-tutor-chat";
+import { generateLessonTest } from "@/ai/flows/lesson-test-flow";
+import type { TestOutput } from "@/ai/flows/test-flow";
 
 // Simplified curriculum data for topic selection
 const grammarTopics = [
     {
         module: "Advanced Grammar",
         lessons: [
-            { topic: "Subjunctive Mood", objective: "Use subjunctive in formal demands" },
-            { topic: "Inversion", objective: "Emphasize with negative adverbs" },
-            { topic: "Ellipsis", objective: "Omit redundant words" },
+            { topic: "Subjunctive Mood", topicAr: "صيغة الشرط", objective: "Use subjunctive in formal demands" },
+            { topic: "Inversion", topicAr: "القلب", objective: "Emphasize with negative adverbs" },
+            { topic: "Ellipsis", topicAr: "الحذف", objective: "Omit redundant words" },
         ]
     },
     {
         module: "Nuanced Tenses",
         lessons: [
-            { topic: "Future Perfect Continuous", objective: "Project ongoing future actions" },
-            { topic: "Past Modals", objective: "Speculate about past events" },
-            { topic: "Narrative Tenses", objective: "Create stylistic tense shifts" },
+            { topic: "Future Perfect Continuous", topicAr: "المستقبل التام المستمر", objective: "Project ongoing future actions" },
+            { topic: "Past Modals", topicAr: "أفعال المودال في الماضي", objective: "Speculate about past events" },
+            { topic: "Narrative Tenses", topicAr: "أزمنة السرد", objective: "Create stylistic tense shifts" },
         ]
     }
 ];
 
-type VocabularyMap = { [key: string]: string };
-
-const InteractiveStory = ({ story, vocabulary }: { story: string, vocabulary: VocabularyMap }) => {
-    const words = story.split(/(\s+)/); // Split by spaces, keeping them
-
-    return (
-        <TooltipProvider>
-            <p className="leading-relaxed text-lg text-foreground/90">
-                {words.map((word, index) => {
-                    const cleanWord = word.replace(/[.,!?;:"“]/g, '');
-                    const translation = vocabulary[cleanWord.toLowerCase()];
-
-                    if (translation) {
-                        return (
-                            <Tooltip key={index} delayDuration={100}>
-                                <TooltipTrigger asChild>
-                                    <span className="text-accent font-bold cursor-pointer hover:underline">{word}</span>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>{translation}</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        );
-                    }
-                    return <span key={index}>{word}</span>;
-                })}
-            </p>
-        </TooltipProvider>
-    );
+type StoryMotivationGameProps = {
+    onTestGenerated: (newTest: TestOutput) => void;
 };
 
-
-export function StoryMotivationGame() {
-    const [selectedTopic, setSelectedTopic] = React.useState<string>("");
+export function StoryMotivationGame({ onTestGenerated }: StoryMotivationGameProps) {
+    const [selectedTopicData, setSelectedTopicData] = React.useState<{ topic: string, topicAr: string, objective: string } | null>(null);
     const [isLoading, setIsLoading] = React.useState(false);
-    const [storyData, setStoryData] = React.useState<StoryOutput | null>(null);
+    const [storyData, setStoryData] = React.useState<StoryData | null>(null);
+    const [isLessonOpen, setIsLessonOpen] = React.useState(false);
+    const [isTutorOpen, setIsTutorOpen] = React.useState(false);
     const { toast } = useToast();
+    const audioRef = React.useRef<HTMLAudioElement | null>(null);
 
     const handleGenerateStory = async () => {
-        if (!selectedTopic) {
+        if (!selectedTopicData) {
             toast({
                 variant: "destructive",
                 title: "Please select a topic",
@@ -95,9 +74,9 @@ export function StoryMotivationGame() {
         setStoryData(null);
 
         try {
-            const [topic, objective] = selectedTopic.split('|');
-            const result = await generateStory({ topic, objective });
+            const result = await generateStory(selectedTopicData);
             setStoryData(result);
+            setIsLessonOpen(true);
         } catch (error) {
             console.error("Story generation failed:", error);
             toast({
@@ -109,20 +88,39 @@ export function StoryMotivationGame() {
             setIsLoading(false);
         }
     };
+    
+    const handleLessonClose = async () => {
+        setIsLessonOpen(false);
+        if (storyData) {
+             toast({ title: "Generating Lesson Test...", description: "A quiz based on this lesson will be added to your Test Papers." });
+             try {
+                const testResult = await generateLessonTest({
+                    topic: selectedTopicData?.topic || '',
+                    story: storyData.story,
+                });
+                onTestGenerated(testResult);
+                toast({ title: "Test Ready!", description: "A new test has been added to your Test Papers." });
+             } catch (error) {
+                 console.error("Lesson test generation failed:", error);
+                 toast({ variant: "destructive", title: "Error", description: "Could not generate the lesson test." });
+             }
+        }
+    };
 
-    const vocabularyMap = React.useMemo(() => {
-        if (!storyData) return {};
-        return storyData.vocabulary.reduce((acc, current) => {
-            acc[current.word.toLowerCase()] = current.translation;
-            return acc;
-        }, {} as VocabularyMap);
-    }, [storyData]);
+    const handleTopicChange = (value: string) => {
+        const [topic, objective] = value.split('|');
+        const lesson = grammarTopics.flatMap(g => g.lessons).find(l => l.topic === topic && l.objective === objective);
+        if(lesson) {
+            setSelectedTopicData(lesson);
+        }
+    }
 
 
     return (
         <div className="space-y-4">
+             <audio ref={audioRef} className="hidden" />
             <div className="flex flex-col sm:flex-row gap-4">
-                <Select onValueChange={setSelectedTopic} value={selectedTopic}>
+                <Select onValueChange={handleTopicChange}>
                     <SelectTrigger className="w-full sm:w-[300px]">
                         <SelectValue placeholder="اختر موضوعًا نحويًا..." />
                     </SelectTrigger>
@@ -140,7 +138,7 @@ export function StoryMotivationGame() {
                     </SelectContent>
                 </Select>
 
-                <Button onClick={handleGenerateStory} disabled={isLoading} className="w-full sm:w-auto">
+                <Button onClick={handleGenerateStory} disabled={isLoading || !selectedTopicData} className="w-full sm:w-auto">
                     {isLoading ? (
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     ) : (
@@ -149,44 +147,56 @@ export function StoryMotivationGame() {
                     إنشاء القصة
                 </Button>
             </div>
-
-            {isLoading && (
-                 <div className="text-center p-8">
-                     <Loader2 className="mx-auto h-12 w-12 animate-spin text-accent" />
-                     <p className="mt-4 text-muted-foreground">AI is crafting your story...</p>
-                 </div>
-            )}
             
-            {storyData && (
-                <Card className="bg-background/30">
-                    <CardHeader>
-                        <CardTitle className="text-2xl text-accent">{storyData.title}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                        <div>
-                             <h3 className="text-xl font-semibold mb-2">The Story</h3>
-                             <InteractiveStory story={storyData.story} vocabulary={vocabularyMap} />
-                        </div>
+            <Dialog open={isLessonOpen} onOpenChange={(open) => { if(!open) handleLessonClose(); }}>
+                <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col">
+                    {storyData && selectedTopicData ? (
+                        <>
+                        <DialogHeader>
+                            <DialogTitle className="text-2xl text-accent text-center">
+                                {selectedTopicData.topic}
+                                <span className="block text-lg text-muted-foreground font-normal mt-1">{selectedTopicData.topicAr}</span>
+                            </DialogTitle>
+                        </DialogHeader>
+                        <div className="flex-1 overflow-y-auto p-4 space-y-6">
+                            <div className="p-4 bg-muted/30 rounded-lg">
+                                <h3 className="text-xl font-semibold mb-2 flex items-center gap-2"><BookOpen /> The Story: {storyData.title}</h3>
+                                <InteractiveText text={storyData.story} vocabulary={storyData.vocabulary} audioRef={audioRef} />
+                            </div>
 
-                         <div className="p-4 bg-muted/50 rounded-lg">
-                             <h3 className="text-xl font-semibold mb-2">Grammar Explanation</h3>
-                             <p className="leading-relaxed text-muted-foreground">{storyData.explanation}</p>
-                         </div>
-                         
-                         <div>
-                             <h3 className="text-xl font-semibold mb-2">Key Vocabulary</h3>
-                              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                                {storyData.vocabulary.map((v, i) => (
-                                    <div key={i} className="p-3 bg-muted/50 rounded-lg">
-                                        <p className="font-bold text-foreground">{v.word}</p>
-                                        <p className="text-sm text-accent">{v.translation}</p>
-                                    </div>
-                                ))}
+                             <div className="p-4 bg-muted/30 rounded-lg">
+                                 <h3 className="text-xl font-semibold mb-2">Grammar Explanation</h3>
+                                 <InteractiveText text={storyData.explanation} vocabulary={storyData.vocabulary} audioRef={audioRef} />
                              </div>
+                        </div>
+                        <div className="flex justify-between items-center p-4 border-t">
+                            <Button variant="secondary" onClick={() => handleLessonClose()}>
+                                Finish Lesson & Create Test
+                            </Button>
+                             <Button onClick={() => setIsTutorOpen(true)}>
+                                Explain Further <ChevronRight className="ml-2 h-4 w-4" />
+                            </Button>
+                        </div>
+                        </>
+                    ) : (
+                        <div className="text-center p-8">
+                             <Loader2 className="mx-auto h-12 w-12 animate-spin text-accent" />
+                             <p className="mt-4 text-muted-foreground">AI is crafting your lesson...</p>
                          </div>
-                    </CardContent>
-                </Card>
-            )}
+                    )}
+                </DialogContent>
+            </Dialog>
+
+            <Dialog open={isTutorOpen} onOpenChange={setIsTutorOpen}>
+                <DialogContent className="max-w-2xl h-[70vh]">
+                     {storyData && selectedTopicData && (
+                        <AITutorChat
+                            topic={selectedTopicData.topic}
+                            explanation={storyData.explanation}
+                        />
+                     )}
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
