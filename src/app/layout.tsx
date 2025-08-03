@@ -27,7 +27,7 @@ export default function RootLayout({
         <ThemeProvider>
           <VantaBackground />
           <div className="relative flex min-h-screen flex-col">
-            <main className="flex-1 container py-8 pb-24">
+            <main className="flex-1 container py-8 pb-24 px-4 sm:px-8">
               {children}
             </main>
             <BottomNavigation />
