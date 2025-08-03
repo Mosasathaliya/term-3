@@ -71,8 +71,8 @@ export function VideoPlayer() {
           controls 
           className="w-full h-full object-cover" 
           playsInline
-          src={encodeURI(currentVideo.url)}
         >
+          <source src={encodeURI(currentVideo.url)} type="video/mp4" />
           Your browser does not support the video tag.
         </video>
       </div>
