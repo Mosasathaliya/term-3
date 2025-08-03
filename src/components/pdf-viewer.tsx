@@ -25,10 +25,26 @@ export default function PdfViewer() {
 
     const pdfUrl = '/pdfs/sample-book.pdf';
 
+    React.useEffect(() => {
+        // Check if the PDF file exists before trying to load it.
+        fetch(pdfUrl, { method: 'HEAD' })
+            .then(res => {
+                if (!res.ok) {
+                    throw new Error('PDF file not found.');
+                }
+                setIsLoading(false); // PDF exists, proceed to load with <Document>
+            })
+            .catch(() => {
+                const errorMessage = `Failed to load PDF file. Please ensure the file exists at "public/pdfs/sample-book.pdf". This is a required file for this feature to work.`;
+                setPdfError(errorMessage);
+                setIsLoading(false);
+            });
+    }, [pdfUrl]);
+
+
     function onDocumentLoadSuccess({ numPages }: { numPages: number }) {
         setNumPages(numPages);
         setPageNumber(1);
-        setIsLoading(false);
         setPdfError(null);
     }
 
@@ -42,7 +58,6 @@ export default function PdfViewer() {
             description: "Could not load the sample book. Check the file path.",
             duration: 10000,
         });
-        setIsLoading(false);
     }
     
     async function onPageLoadSuccess(page: any) {
@@ -91,7 +106,7 @@ export default function PdfViewer() {
                             </CardContent>
                         </Card>
                     )}
-                    {!pdfError && (
+                    {!pdfError && !isLoading && (
                          <Document
                             file={pdfUrl}
                             onLoadSuccess={onDocumentLoadSuccess}
@@ -139,3 +154,4 @@ export default function PdfViewer() {
         </div>
     );
 }
+
