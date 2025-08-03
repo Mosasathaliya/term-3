@@ -88,6 +88,11 @@ export default function LearnPage() {
     
     const [completedLessons, setCompletedLessons] = useLocalStorage<string[]>("completedLessons", []);
     const [testPapers, setTestPapers] = useLocalStorage<TestOutput[]>("testPapers", []);
+    const [isClient, setIsClient] = React.useState(false);
+
+    React.useEffect(() => {
+        setIsClient(true);
+    }, []);
 
 
     const handleLessonClick = async (lesson: Lesson) => {
@@ -186,7 +191,7 @@ export default function LearnPage() {
                                                 <p className="font-semibold text-lg">{lesson.topic}</p>
                                                 <p className="text-muted-foreground">{lesson.topicAr}</p>
                                             </div>
-                                            {completedLessons.includes(lesson.code) && (
+                                            {isClient && completedLessons.includes(lesson.code) && (
                                                 <CheckCircle className="h-6 w-6 text-green-500" />
                                             )}
                                         </CardContent>
@@ -261,5 +266,3 @@ export default function LearnPage() {
         </div>
     );
 }
-
-    
