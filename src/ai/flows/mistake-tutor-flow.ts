@@ -29,6 +29,7 @@ const MistakeTutorInputSchema = z.object({
   mistakes: z.array(MistakeSchema).describe("The user's entire history of mistakes."),
   history: z.array(ChatMessageSchema).describe("The current conversation history."),
   question: z.string().describe("The user's latest question or message."),
+  preferredLanguage: z.enum(['English', 'Arabic']).describe("The user's preferred language for the conversation."),
 });
 export type MistakeTutorInput = z.infer<typeof MistakeTutorInputSchema>;
 
@@ -68,14 +69,15 @@ const mistakeTutorFlow = ai.defineFlow(
     inputSchema: MistakeTutorInputSchema,
     outputSchema: MistakeTutorOutputSchema,
   },
-  async ({ mistakes, history, question }) => {
+  async ({ mistakes, history, question, preferredLanguage }) => {
     const systemPrompt = `
         You are a personalized AI English tutor. Your primary goal is to help a student understand and learn from their past mistakes.
         You have been provided with a list of the student's previous errors. Use this list as the main context for the conversation.
         
-        Your student is an Arabic speaker. Keep your explanations clear, concise, and encouraging.
-        If the user asks a question in Arabic, respond primarily in Arabic but use English for grammar examples.
-        If the user asks in English, respond in English.
+        The user has selected their preferred language for this conversation as: ${preferredLanguage}.
+        You MUST primarily respond in ${preferredLanguage}. 
+        When providing grammar examples, it's okay to use English, but your main explanations should be in ${preferredLanguage}.
+        Keep your explanations clear, concise, and encouraging.
         
         When the user asks a question, analyze their mistake history to see if it's related to a recurring problem. Tailor your explanation to their specific weak points.
         Be supportive and help them build confidence.
@@ -102,6 +104,9 @@ const mistakeTutorFlow = ai.defineFlow(
     });
 
     const responseText = llmResponse.text;
+    
+    // Determine voice based on language
+    const voice = preferredLanguage === 'Arabic' ? 'autonoe' : 'zephyr';
 
     // 2. Generate audio for the response
     const { media } = await ai.generate({
@@ -110,7 +115,7 @@ const mistakeTutorFlow = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
             voiceConfig: {
-                prebuiltVoiceConfig: { voiceName: 'zephyr' } 
+                prebuiltVoiceConfig: { voiceName: voice } 
             },
         },
       },

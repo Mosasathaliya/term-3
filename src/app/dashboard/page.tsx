@@ -39,7 +39,12 @@ export default function DashboardPage() {
   // State for mistakes
   const [mistakes, setMistakes] = useLocalStorage<Mistake[]>("mistakes", []);
   const [isMistakesOpen, setIsMistakesOpen] = React.useState(false);
+  
+  // State for mistake tutor
   const [isMistakeTutorOpen, setIsMistakeTutorOpen] = React.useState(false);
+  const [isLanguageSelectOpen, setIsLanguageSelectOpen] = React.useState(false);
+  const [tutorLanguage, setTutorLanguage] = React.useState<"English" | "Arabic">("English");
+
 
   const handleGenerateTest = async (words: Word[]) => {
     setIsGeneratingTest(true);
@@ -92,6 +97,12 @@ export default function DashboardPage() {
   const handleTestSubmit = () => {
     setIsTestTakerOpen(false);
     // Optional: could remove the completed test from the list here
+  }
+  
+  const startTutorSession = (lang: "English" | "Arabic") => {
+    setTutorLanguage(lang);
+    setIsLanguageSelectOpen(false);
+    setIsMistakeTutorOpen(true);
   }
 
 
@@ -267,7 +278,7 @@ export default function DashboardPage() {
              </ScrollArea>
              {mistakes.length > 0 && (
                  <div className="absolute bottom-4 right-4">
-                    <Button onClick={() => setIsMistakeTutorOpen(true)} className="rounded-full w-16 h-16 shadow-lg">
+                    <Button onClick={() => setIsLanguageSelectOpen(true)} className="rounded-full w-16 h-16 shadow-lg">
                         <Bot className="h-8 w-8" />
                         <span className="sr-only">Ask AI Tutor</span>
                     </Button>
@@ -290,6 +301,22 @@ export default function DashboardPage() {
               )}
           </DialogContent>
       </Dialog>
+
+      {/* Dialog for Language Selection */}
+      <Dialog open={isLanguageSelectOpen} onOpenChange={setIsLanguageSelectOpen}>
+          <DialogContent className="max-w-xs">
+              <DialogHeader>
+                  <DialogTitle>اختر اللغة</DialogTitle>
+                  <DialogDescription>
+                    اختر اللغة التي سيتحدث بها مدرس الذكاء الاصطناعي.
+                  </DialogDescription>
+              </DialogHeader>
+              <div className="flex flex-col gap-4 py-4">
+                <Button onClick={() => startTutorSession("English")}>English</Button>
+                <Button onClick={() => startTutorSession("Arabic")}>العربية</Button>
+              </div>
+          </DialogContent>
+      </Dialog>
       
       {/* Dialog for AI Mistake Tutor */}
       <Dialog open={isMistakeTutorOpen} onOpenChange={setIsMistakeTutorOpen}>
@@ -300,7 +327,7 @@ export default function DashboardPage() {
                        اطرح أي شيء عن أخطائك. أنا هنا للمساعدة!
                    </DialogDescription>
                </DialogHeader>
-               <MistakeTutorChat mistakes={mistakes} />
+               <MistakeTutorChat mistakes={mistakes} language={tutorLanguage} />
           </DialogContent>
       </Dialog>
 

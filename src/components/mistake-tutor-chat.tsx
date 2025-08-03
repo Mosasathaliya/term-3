@@ -12,6 +12,7 @@ import { Mistake } from "@/components/test-paper";
 
 type MistakeTutorChatProps = {
     mistakes: Mistake[];
+    language: "English" | "Arabic";
 };
 
 type Message = {
@@ -23,7 +24,7 @@ type Message = {
 
 const initialMessage = "Hello! I'm here to help you with your mistakes. Ask me anything about the errors you've made, and we can review them together.";
 
-export function MistakeTutorChat({ mistakes }: MistakeTutorChatProps) {
+export function MistakeTutorChat({ mistakes, language }: MistakeTutorChatProps) {
     const [messages, setMessages] = React.useState<Message[]>([]);
     const [input, setInput] = React.useState("");
     const [isThinking, setIsThinking] = React.useState(false);
@@ -36,7 +37,8 @@ export function MistakeTutorChat({ mistakes }: MistakeTutorChatProps) {
             const initialResponse = await getMistakeTutorResponse({
                 mistakes,
                 history: [],
-                question: `Your first message should be to greet the user and briefly introduce yourself as their personal mistake tutor. Start with: "${initialMessage}"`
+                question: `Your first message should be to greet the user in ${language} and briefly introduce yourself as their personal mistake tutor. Start with the equivalent of: "${initialMessage}"`,
+                preferredLanguage: language
             });
             const newMessages = [
                 {
@@ -56,7 +58,7 @@ export function MistakeTutorChat({ mistakes }: MistakeTutorChatProps) {
             fetchInitialGreeting();
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [mistakes]); // Depend on mistakes to re-init if they change
+    }, [mistakes, language]); // Depend on mistakes and language
 
 
     const handleSendMessage = async (e: React.FormEvent) => {
@@ -72,7 +74,7 @@ export function MistakeTutorChat({ mistakes }: MistakeTutorChatProps) {
         const history = messages.map(m => ({ role: m.role, text: m.text }));
 
         try {
-            const result = await getMistakeTutorResponse({ mistakes, history, question: input });
+            const result = await getMistakeTutorResponse({ mistakes, history, question: input, preferredLanguage: language });
             setMessages(prev => prev.map(m => m.isLoading ? { ...m, ...result, text: result.responseText, isLoading: false } : m));
             if (result.audioUri) {
                 playAudio(result.audioUri);
