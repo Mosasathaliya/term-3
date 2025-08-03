@@ -51,7 +51,6 @@ export function VideoPlayer() {
   React.useEffect(() => {
     const video = videoRef.current;
     if (video) {
-        video.src = encodeURI(videoPlaylist[currentVideoIndex].url);
         video.load();
         video.play().catch(error => {
             if (error.name !== 'AbortError') {
@@ -66,8 +65,14 @@ export function VideoPlayer() {
   return (
     <div className="space-y-4">
       <div className="aspect-video overflow-hidden rounded-lg border bg-muted">
-        <video ref={videoRef} controls className="w-full h-full object-cover" playsInline>
-          <source src={encodeURI(videoPlaylist[currentVideoIndex].url)} type="video/mp4" />
+        <video 
+          ref={videoRef} 
+          key={currentVideo.url} 
+          controls 
+          className="w-full h-full object-cover" 
+          playsInline
+          src={encodeURI(currentVideo.url)}
+        >
           Your browser does not support the video tag.
         </video>
       </div>
