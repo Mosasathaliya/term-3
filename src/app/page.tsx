@@ -2,7 +2,6 @@
 "use client";
 
 import * as React from "react";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,7 +30,8 @@ const curriculumData = [
                         presentation: "Rule + legal examples",
                         activity: "Rewrite HR policies using subjunctive",
                         tool: "Grammarly",
-                        deliverable: "Formal email with 5 subjunctives"
+                        deliverable: "Formal email with 5 subjunctives",
+                        robustExplanation: "The subjunctive mood is a verb form used to express things that are not certain, such as wishes, possibilities, or hypothetical situations. It's often found in clauses starting with 'if' or 'that' and is crucial for conveying a formal or speculative tone, distinguishing it from the indicative mood which states facts."
                     },
                     {
                         code: "1.1.2",
@@ -43,7 +43,8 @@ const curriculumData = [
                         presentation: "News headline analysis",
                         activity: "Create inverted headlines",
                         tool: "QuillBot",
-                        deliverable: "Headline portfolio"
+                        deliverable: "Headline portfolio",
+                        robustExplanation: "Inversion involves reversing the typical subject-verb order in a sentence, often for emphasis or to create a more formal or literary tone. It's commonly used after negative adverbs (e.g., 'Never have I seen...') or in conditional sentences without 'if' (e.g., 'Had I known...')."
                     },
                     {
                         code: "1.1.3",
@@ -55,7 +56,8 @@ const curriculumData = [
                         presentation: "Academic text examples",
                         activity: "Condense abstracts by 30%",
                         tool: "Hemingway App",
-                        deliverable: "Concise summary"
+                        deliverable: "Concise summary",
+                        robustExplanation: "Ellipsis is the intentional omission of words, phrases, or sentences from a text that are superfluous or able to be understood from contextual clues. It is a powerful tool for creating concise, impactful writing by avoiding repetition and focusing the reader's attention."
                     }
                 ]
             },
@@ -142,6 +144,7 @@ type Lesson = {
   activity: string;
   tool: string;
   deliverable: string;
+  robustExplanation?: string;
 };
 
 type Unit = {
@@ -311,42 +314,37 @@ export default function LearnPage() {
 
             {/* Curriculum Content */}
             {filteredData.length > 0 ? (
-                <div className="space-y-4">
+                <div className="space-y-8">
                     {filteredData.map(module => (
-                        <Accordion key={module.module} type="single" collapsible className="w-full bg-card/30 backdrop-blur-sm rounded-lg p-2" defaultValue="item-1">
-                             {module.units.map(unit => (
-                                <AccordionItem value={`unit-${unit.unit}`} key={unit.unit} className="border-b-0">
-                                     <AccordionTrigger className="text-xl font-bold hover:no-underline px-4">
-                                        <div>
-                                            <p className="text-sm font-semibold text-muted-foreground">الوحدة {module.module} - القسم {unit.unit}</p>
-                                            {unit.title}
-                                        </div>
-                                    </AccordionTrigger>
-                                    <AccordionContent className="p-2">
-                                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                        {unit.lessons.map(lesson => (
-                                            <Card key={lesson.code} className="bg-card/50">
-                                                <CardHeader>
-                                                    <div className="flex justify-between items-center">
-                                                        <CardTitle className="text-lg">{lesson.topic}</CardTitle>
-                                                        <Badge variant={getLevelVariant(lesson.level)}>{lesson.level}</Badge>
-                                                    </div>
-                                                </CardHeader>
-                                                <CardContent className="space-y-2 text-sm">
-                                                    <p><strong className="text-accent">الهدف:</strong> {lesson.objective}</p>
-                                                    <p><strong className="text-accent">الإحماء:</strong> {lesson.warmUp}</p>
-                                                    <p><strong className="text-accent">العرض:</strong> {lesson.presentation}</p>
-                                                    <p><strong className="text-accent">النشاط:</strong> {lesson.activity}</p>
-                                                    <p><strong className="text-accent">الأداة:</strong> {lesson.tool}</p>
-                                                    <p><strong className="text-accent">الناتج:</strong> {lesson.deliverable}</p>
-                                                </CardContent>
-                                            </Card>
-                                        ))}
-                                        </div>
-                                    </AccordionContent>
-                                </AccordionItem>
-                             ))}
-                        </Accordion>
+                        <div key={module.module} className="space-y-6">
+                            <h2 className="text-2xl font-bold tracking-tight text-accent border-b pb-2">الوحدة {module.module}: {module.title}</h2>
+                            {module.units.map(unit => (
+                                <div key={unit.unit} className="space-y-4 ml-4">
+                                     <h3 className="text-xl font-bold tracking-tight">القسم {unit.unit}: {unit.title}</h3>
+                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                    {unit.lessons.map(lesson => (
+                                        <Card key={lesson.code} className="bg-card/50 backdrop-blur-sm">
+                                            <CardHeader>
+                                                <div className="flex justify-between items-center">
+                                                    <CardTitle className="text-lg">{lesson.topic}</CardTitle>
+                                                    <Badge variant={getLevelVariant(lesson.level)}>{lesson.level}</Badge>
+                                                </div>
+                                            </CardHeader>
+                                            <CardContent className="space-y-2 text-sm">
+                                                 {lesson.robustExplanation && <p><strong className="text-accent">شرح مفصل:</strong> {lesson.robustExplanation}</p>}
+                                                <p><strong className="text-accent">الهدف:</strong> {lesson.objective}</p>
+                                                <p><strong className="text-accent">الإحماء:</strong> {lesson.warmUp}</p>
+                                                <p><strong className="text-accent">العرض:</strong> {lesson.presentation}</p>
+                                                <p><strong className="text-accent">النشاط:</strong> {lesson.activity}</p>
+                                                <p><strong className="text-accent">الأداة:</strong> {lesson.tool}</p>
+                                                <p><strong className="text-accent">الناتج:</strong> {lesson.deliverable}</p>
+                                            </CardContent>
+                                        </Card>
+                                    ))}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
                     ))}
                 </div>
             ) : (
