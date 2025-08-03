@@ -32,7 +32,7 @@ import type { TestOutput } from "@/ai/flows/test-flow";
 export type StoryData = StoryDataType;
 
 
-// Simplified curriculum data for topic selection
+// Expanded curriculum data for topic selection
 const grammarTopics = [
     {
         module: "Advanced Grammar",
@@ -40,17 +40,72 @@ const grammarTopics = [
             { topic: "Subjunctive Mood", topicAr: "صيغة الشرط", objective: "Use subjunctive in formal demands" },
             { topic: "Inversion", topicAr: "القلب", objective: "Emphasize with negative adverbs" },
             { topic: "Ellipsis", topicAr: "الحذف", objective: "Omit redundant words" },
+            { topic: "Cleft Sentences", topicAr: "الجمل المشقوقة", objective: "Focus on specific information" },
+            { topic: "Participle Clauses", topicAr: "عبارات اسم المفعول/الفاعل", objective: "Condense and link ideas" }
         ]
     },
     {
-        module: "Nuanced Tenses",
+        module: "Nuanced Tenses & Modals",
         lessons: [
             { topic: "Future Perfect Continuous", topicAr: "المستقبل التام المستمر", objective: "Project ongoing future actions" },
             { topic: "Past Modals", topicAr: "أفعال المودال في الماضي", objective: "Speculate about past events" },
             { topic: "Narrative Tenses", topicAr: "أزمنة السرد", objective: "Create stylistic tense shifts" },
+            { topic: "Modal Perfects", topicAr: "المودال التام", objective: "Express past possibilities or regrets" },
+            { topic: "Hypothetical Conditionals", topicAr: "الجمل الشرطية الافتراضية", objective: "Discuss unreal past and present situations" }
+        ]
+    },
+    {
+        module: "Advanced Punctuation",
+        lessons: [
+            { topic: "Semicolons vs. Colons", topicAr: "الفاصلة المنقوطة مقابل النقطتين", objective: "Link related independent clauses" },
+            { topic: "Em-Dashes for Emphasis", topicAr: "الشرطة المطولة للتأكيد", objective: "Set off information for dramatic effect" },
+            { topic: "Parentheses for Asides", topicAr: "الأقواس للمعلومات الجانبية", objective: "Insert non-essential information" },
+            { topic: "Avoiding Comma Splices", topicAr: "تجنب لصق الجمل بالفاصلة", objective: "Correctly join independent clauses" },
+            { topic: "Quotations within Quotations", topicAr: "الاقتباسات داخل الاقتباسات", objective: "Properly nest quoted material" }
+        ]
+    },
+    {
+        module: "Determiners & Pronouns",
+        lessons: [
+            { topic: "Advanced Determiners", topicAr: "المحددات المتقدمة", objective: "Use 'whatever', 'whichever' with precision" },
+            { topic: "Reflexive vs. Emphatic Pronouns", topicAr: "الضمائر الانعكاسية مقابل الضمائر التوكيدية", objective: "Distinguish between their functions" },
+            { topic: "Reciprocal Pronouns", topicAr: "الضمائر المتبادلة", objective: "Use 'each other' and 'one another' correctly" },
+            { topic: "Generic 'you', 'one', and 'they'", topicAr: "الضمائر العامة 'you', 'one', 'they'", objective: "Refer to people in general" },
+            { topic: "Possessive vs. Genitive Case", topicAr: "حالة الملكية مقابل حالة الإضافة", objective: "Understand the nuances of possession" }
+        ]
+    },
+    {
+        module: "Stylistic Devices",
+        lessons: [
+            { topic: "Parallelism", topicAr: "التوازي", objective: "Create balanced and rhythmic sentences" },
+            { topic: "Chiasmus", topicAr: "التصالب", objective: "Use inverted structures for rhetorical effect" },
+            { topic: "Anaphora and Epiphora", topicAr: "الجناس الاستهلالي والتكرار النهائي", objective: "Use repetition for emphasis" },
+            { topic: "Zeugma", topicAr: "الحمل على معنيين", objective: "Use a single word to govern two parts of a sentence" },
+            { topic: "Antithesis", topicAr: "الطباق", objective: "Juxtapose contrasting ideas" }
+        ]
+    },
+    {
+        module: "Phrasal Verbs & Idioms",
+        lessons: [
+            { topic: "Separable vs. Inseparable Phrasal Verbs", topicAr: "الأفعال المركبة القابلة للفصل وغير القابلة للفصل", objective: "Master pronoun placement" },
+            { topic: "Three-Part Phrasal Verbs", topicAr: "الأفعال المركبة الثلاثية", objective: "Use verbs like 'look forward to'" },
+            { topic: "Formal vs. Informal Phrasal Verbs", topicAr: "الأفعال المركبة الرسمية وغير الرسمية", objective: "Choose appropriate verbs for context" },
+            { topic: "Idiomatic Expressions with 'Mind'", topicAr: "التعبيرات الاصطلاحية مع 'Mind'", objective: "Understand phrases like 'bear in mind'" },
+            { topic: "Business Idioms", topicAr: "مصطلحات الأعمال الاصطلاحية", objective: "Use phrases like 'get the ball rolling'" }
+        ]
+    },
+     {
+        module: "Reported Speech",
+        lessons: [
+            { topic: "Reporting Verbs", topicAr: "أفعال النقل", objective: "Use verbs beyond 'say' and 'tell'" },
+            { topic: "Reporting Questions and Commands", topicAr: "نقل الأسئلة والأوامر", objective: "Apply correct word order and structure" },
+            { topic: "Tense Shift in Reported Speech", topicAr: "تغير الزمن في الكلام المنقول", objective: "Understand backshifting rules" },
+            { topic: "Reporting with Modals", topicAr: "النقل مع أفعال المودال", objective: "Report sentences containing modal verbs" },
+            { topic: "Summarizing and Reporting", topicAr: "التلخيص والنقل", objective: "Condense and report main ideas" }
         ]
     }
 ];
+
 
 type StoryMotivationGameProps = {
     onTestGenerated: (newTest: TestOutput) => void;
@@ -215,5 +270,3 @@ export function StoryMotivationGame({ onTestGenerated, onStoryGenerated }: Story
         </div>
     );
 }
-
-    
