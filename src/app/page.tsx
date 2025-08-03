@@ -781,8 +781,8 @@ export default function LearnPage() {
         <div className="space-y-6">
             {/* Header */}
             <div>
-                <h1 className="text-3xl font-bold tracking-tight">منهج اللغة الإنجليزية المتقدم</h1>
-                <p className="text-muted-foreground">
+                <h1 className="text-3xl font-bold tracking-tight text-center">منهج اللغة الإنجليزية المتقدم</h1>
+                <p className="text-muted-foreground text-center">
                     انهيار شامل للدروس لتعليم اللغة الإنجليزية المتقدم مع تكامل الذكاء الاصطناعي.
                 </p>
             </div>

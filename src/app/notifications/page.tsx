@@ -36,7 +36,7 @@ const notifications = [
 export default function NotificationsPage() {
   return (
     <div className="space-y-6">
-      <div>
+      <div className="text-center">
         <h1 className="text-3xl font-bold tracking-tight">Notifications</h1>
         <p className="text-muted-foreground">Your recent updates and alerts.</p>
       </div>
