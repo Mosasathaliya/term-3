@@ -802,7 +802,7 @@ export default function LearnPage() {
                                         القسم {unit.unit}: {unit.title}
                                         <span className="block text-base text-muted-foreground font-normal">{unit.titleAr}</span>
                                      </h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="space-y-4">
                                     {unit.lessons.map(lesson => (
                                         <Card key={lesson.code} className="bg-card/50 backdrop-blur-sm">
                                             <CardHeader>

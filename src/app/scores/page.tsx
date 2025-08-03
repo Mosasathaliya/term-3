@@ -67,7 +67,7 @@ export default function ScoresPage() {
 
   return (
     <>
-      <div className="space-y-8">
+      <div className="space-y-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
                 <h1 className="text-3xl font-bold tracking-tight">النتائج</h1>
@@ -100,7 +100,7 @@ export default function ScoresPage() {
                 </div>
             </CardHeader>
             <CardContent>
-                 <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:grid-cols-4">
                     <Card className="bg-transparent border-white/10">
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                             <CardTitle className="text-sm font-medium">متوسط الدقة</CardTitle>
