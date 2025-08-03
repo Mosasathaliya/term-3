@@ -39,7 +39,7 @@ export function VideoPlayer() {
             console.error("Video play failed:", error);
         });
     }
-  }, [currentVideo, currentVideoIndex]);
+  }, [currentVideo.url]);
 
 
   return (
