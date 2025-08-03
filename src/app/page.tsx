@@ -877,18 +877,18 @@ export default function LearnPage() {
                         <div key={module.module} className="space-y-6">
                             <h2 className="text-2xl font-bold tracking-tight text-accent border-b pb-2">الوحدة {module.module}: {module.title}</h2>
                             {module.units.map(unit => (
-                                <div key={unit.unit} className="space-y-4 ml-4">
+                                <div key={unit.unit} className="space-y-4 ml-4 md:ml-6">
                                      <h3 className="text-xl font-bold tracking-tight">القسم {unit.unit}: {unit.title}</h3>
-                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     {unit.lessons.map(lesson => (
                                         <Card key={lesson.code} className="bg-card/50 backdrop-blur-sm">
                                             <CardHeader>
-                                                <div className="flex justify-between items-center">
+                                                <div className="flex justify-between items-start">
                                                     <CardTitle className="text-lg">{lesson.topic}</CardTitle>
                                                     <Badge variant={getLevelVariant(lesson.level)}>{lesson.level}</Badge>
                                                 </div>
                                             </CardHeader>
-                                            <CardContent className="space-y-2 text-sm">
+                                            <CardContent className="space-y-2 text-sm md:text-base">
                                                  {lesson.robustExplanation && <p><strong className="text-accent">شرح مفصل:</strong> {lesson.robustExplanation}</p>}
                                                 <p><strong className="text-accent">الهدف:</strong> {lesson.objective}</p>
                                                 <p><strong className="text-accent">الإحماء:</strong> {lesson.warmUp}</p>
@@ -918,4 +918,5 @@ export default function LearnPage() {
             )}
         </div>
     );
-}
+
+    
