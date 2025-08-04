@@ -23,7 +23,8 @@ export default function PdfViewer() {
     const [pdfError, setPdfError] = React.useState<string | null>(null);
     const { toast } = useToast();
 
-    const pdfUrl = '/pdfs/sample-book.pdf';
+    // Use the user-specified PDF file.
+    const pdfUrl = '/pdfs/book.pdf';
 
     React.useEffect(() => {
         // Check if the PDF file exists before trying to load it.
@@ -35,7 +36,7 @@ export default function PdfViewer() {
                 setIsLoading(false); // PDF exists, proceed to load with <Document>
             })
             .catch(() => {
-                const errorMessage = `Failed to load PDF file. Please ensure the file exists at "public/pdfs/sample-book.pdf". This is a required file for this feature to work.`;
+                const errorMessage = `Failed to load PDF file. Please ensure your uploaded file exists at "public/pdfs/book.pdf".`;
                 setPdfError(errorMessage);
                 setIsLoading(false);
             });
@@ -50,12 +51,12 @@ export default function PdfViewer() {
 
     function onDocumentLoadError(error: Error) {
         console.error("Failed to load PDF:", error.message);
-        const errorMessage = `Failed to load PDF file. Please ensure the file exists at "public/pdfs/sample-book.pdf". This is a required file for this feature to work.`;
+        const errorMessage = `Failed to load PDF file. Please ensure your uploaded file exists at "public/pdfs/book.pdf".`;
         setPdfError(errorMessage);
         toast({
             variant: "destructive",
             title: "Error Loading PDF",
-            description: "Could not load the sample book. Check the file path.",
+            description: "Could not load the book. Please check the file path.",
             duration: 10000,
         });
     }
