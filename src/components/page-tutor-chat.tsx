@@ -13,13 +13,14 @@ type PageTutorChatProps = {
     pageContent: string;
 };
 
-type Message = {
+// Aligned with the schema in page-tutor-flow.ts
+type ChatMessage = {
     role: "user" | "assistant";
     content: { text: string }[];
 };
 
 export function PageTutorChat({ pageContent }: PageTutorChatProps) {
-    const [messages, setMessages] = React.useState<Message[]>([]);
+    const [messages, setMessages] = React.useState<ChatMessage[]>([]);
     const [input, setInput] = React.useState("");
     const [isThinking, setIsThinking] = React.useState(false);
     const scrollAreaRef = React.useRef<HTMLDivElement>(null);
@@ -44,22 +45,23 @@ export function PageTutorChat({ pageContent }: PageTutorChatProps) {
         e.preventDefault();
         if (!input.trim() || isThinking) return;
 
-        const userMessage: Message = { role: "user", content: [{ text: input }] };
-        setMessages(prev => [...prev, userMessage]);
+        const userMessage: ChatMessage = { role: "user", content: [{ text: input }] };
+        const currentHistory = [...messages, userMessage];
+        setMessages(currentHistory);
         setInput("");
         setIsThinking(true);
         
         try {
             const result = await getPageTutorResponse({ 
                 pageContent, 
-                history: messages, 
+                history: messages, // Send the history *before* the user's new message
                 question: input 
             });
-            const assistantMessage: Message = { role: "assistant", content: [{ text: result.responseText }] };
+            const assistantMessage: ChatMessage = { role: "assistant", content: [{ text: result.responseText }] };
             setMessages(prev => [...prev, assistantMessage]);
         } catch (error) {
             console.error("Page Tutor response error:", error);
-            const errorMessage: Message = { role: 'assistant', content: [{ text: "Sorry, I encountered an error. Please try again." }] };
+            const errorMessage: ChatMessage = { role: 'assistant', content: [{ text: "Sorry, I encountered an error. Please try again." }] };
             setMessages(prev => [...prev, errorMessage]);
         } finally {
             setIsThinking(false);
@@ -121,4 +123,3 @@ export function PageTutorChat({ pageContent }: PageTutorChatProps) {
         </div>
     );
 }
-
