@@ -97,7 +97,7 @@ const mistakeTutorFlow = ai.defineFlow(
 
     // 1. Generate text response
     const llmResponse = await ai.generate({
-      model: 'googleai/gemini-2.0-flash',
+      model: 'googleai/gemini-1.5-flash-latest',
       system: systemPrompt,
       history: messages,
       prompt: question,

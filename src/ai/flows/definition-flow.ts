@@ -76,6 +76,7 @@ const definitionDataFlow = ai.defineFlow(
   async (input) => {
     // 1. Get translation
     const translationResult = await ai.generate({
+        model: 'googleai/gemini-1.5-flash-latest',
         prompt: `
             You are an expert English to Arabic translator. Provide the Arabic translation for the given English definition.
             English Definition: ${input.englishDefinition}

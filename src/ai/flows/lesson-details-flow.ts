@@ -89,7 +89,7 @@ const generateLessonDetailsFlow = ai.defineFlow(
     `;
 
     const textResult = await ai.generate({
-        model: 'googleai/gemini-2.0-flash',
+        model: 'googleai/gemini-1.5-flash-latest',
         prompt: textGenerationPrompt,
         output: {
             schema: TextContentSchema,

@@ -74,7 +74,7 @@ const lessonTutorFlow = ai.defineFlow(
     const messages = history.map(h => ({ role: h.role, content: [{ text: h.text }] }));
 
     const llmResponse = await ai.generate({
-      model: 'googleai/gemini-2.0-flash',
+      model: 'googleai/gemini-1.5-flash-latest',
       system: systemPrompt,
       history: messages,
       prompt: question,

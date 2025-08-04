@@ -64,7 +64,7 @@ const generateTestFlow = ai.defineFlow(
 
     const { output } = await ai.generate({
       // Reverting to a known working model to fix the 404 error.
-      model: 'googleai/gemini-2.0-flash',
+      model: 'googleai/gemini-1.5-flash-latest',
       prompt,
       output: {
         schema: TestOutputSchema,
